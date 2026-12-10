@@ -1126,7 +1126,11 @@ class TextItemTextElement extends TextItemElement {
   }
 
   is_text() { return true; }
-  as_bold() { return new TextItemTextElement(this.text, true); }
+
+  as_bold() {
+    return new TextItemTextElement(
+      this.text, true, this.is_italic, this.is_underlined);
+  }
 
   to_latex(export_mode) {
     if(export_mode)

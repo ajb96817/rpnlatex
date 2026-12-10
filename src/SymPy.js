@@ -713,8 +713,8 @@ class SymPyMethodCall extends SymPyNode {
           .map(arg_node => arg_node.to_py_string(emitter))
           .join(', ');
     return [
-      receiver.to_py_string(emitter),
-      '.', method_name, '(', args_string, ')'
+      this.receiver.to_py_string(emitter),
+      '.', this.method_name, '(', args_string, ')'
     ].join('');
   }
 }
@@ -1400,10 +1400,11 @@ class SubscriptSuperscriptAnalyzer extends Analyzer {
         return this.error('Cannot use superscript here', expr);
       const lhs = subscript_expr.operand_exprs[0];
       const rhs = subscript_expr.extract_side_at(0, 'right');
-      return this.emitter.fncall('substitute', [
+      return this.emitter.method_call(
         this.emitter.emit_expr(base_expr.inner_expr),
-        this.emitter.emit_expr(lhs),
-        this.emitter.emit_expr(rhs)]);
+        'subs', [
+          this.emitter.emit_expr(lhs),
+          this.emitter.emit_expr(rhs)]);
     }
     else
       return null;
