@@ -298,7 +298,7 @@ const keybinding_table = {
     '/': "scroll_to help_operators",
     'd': "scroll_to help_derivatives",
     'D': "alias d",
-    'v': "alias v",
+    'v': "alias d",
     'i': "scroll_to help_integrals",
     'f': "scroll_to help_named_operators",
     ')': "scroll_to help_delimiters",

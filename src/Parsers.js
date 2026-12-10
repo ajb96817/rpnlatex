@@ -275,8 +275,9 @@ class ExprParser extends Parser {
   _combine_expr_terms(terms, operator_tokens) {
     const operator_exprs = operator_tokens.map(
       token => this._infix_op_for_token(token));
-    const split_at_index = operator_tokens.findLastIndex(
-      token => token.type === 'relation') ?? 0;
+    let split_at_index = operator_tokens.findLastIndex(
+      token => token.type === 'relation');
+    if(split_at_index < 0) split_at_index = 0;
     if(operator_exprs.length === 0)
       return terms[0];
     else
@@ -388,7 +389,7 @@ class ExprParser extends Parser {
           this._remove_outer_parenthesis(exponent));
       }
       else if(this.consume('factorial'))
-        factor = factor.concatenate(new TextExpr('!'));
+        factor = PostfixExpr.factorial_expr(factor, 1);
       else if(this.consume('prime'))
         factor = factor.with_prime(true);
       else break;

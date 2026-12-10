@@ -213,6 +213,7 @@ class InputContext {
         this.perform_undo_or_redo = null;
         this.mode = 'base';
         this.prefix_argument = null;
+        this.text_entry = null;  // cancel text entry, losing the edited_item (normally shouldn't happen)
         if(!['stack_underflow', 'stack_type_error', 'prefix_argument_required'
             ].includes(e.message)) {
           // "Normal" errors like stack underflow don't display a message
@@ -1518,7 +1519,7 @@ class InputContext {
   }
 
   _cancel_text_entry(stack) {
-    const edited_item = this.text_entry.edited_item;
+    const edited_item = this.text_entry?.edited_item;
     this.text_entry = null;
     if(edited_item)
       return stack.push_item(edited_item);

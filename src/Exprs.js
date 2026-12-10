@@ -1324,7 +1324,7 @@ class InfixExpr extends Expr {
         // Strip the rightmost operator and operand (x+y-1 => x+y).
         // Preserve split_at_index / linebreaks_at if possible.
         const new_operator_count =
-              this.operator_count - (new_value === 0 ? 1 : 0);
+              this.operator_count() - (new_value === 0 ? 1 : 0);
         let new_expr = new InfixExpr(
           this.operand_exprs.slice(0, -1),
           this.operator_exprs.slice(0, -1),
@@ -1714,6 +1714,16 @@ class TextExpr extends Expr {
   looks_like_integer() { return /^-?\d+$/.test(this.text); }
   looks_like_floating_point() { return !isNaN(parseFloat(this.text)); }
   looks_like_negative_number() { return /^-\d*\.?\d+$/.test(this.text); }
+
+  // Convert the text to an integer or floating-point number if possible.
+  // This is mainly used for SymPy to "normalize" some special cases like
+  // '0004' which is valid in Javascript but not Python.
+  // Returns NaN if the conversion fails.
+  int_or_float_value() {
+    const int_value = parseInt(this.text);
+    if(!isNaN(int_value)) return int_value;
+    return parseFloat(this.text);  // may be NaN
+  }
 }
 
 
@@ -1997,7 +2007,7 @@ class DelimiterExpr extends Expr {
   is_flex_inline_fraction() {
     return this.is_blank_delimiters() &&
       this.inner_expr.is_infix_expr() &&
-      this.inner_expr.operand_count() === 1 &&
+      this.inner_expr.operand_count === 1 &&
       this.inner_expr.operator_text_at(0) === '/';
   }
 
@@ -2430,7 +2440,7 @@ class ArrayExpr extends Expr {
     return this.element_exprs.map(
       row_exprs => new ArrayExpr(
         this.array_type, 1, this.column_count, [row_exprs],
-        this.column_separators, null));
+        null, this.column_separators));
   }
 
   // Return an array of expressions/equations, one per row, from an

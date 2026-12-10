@@ -41,7 +41,7 @@ const allowed_unary_sympy_functions = new Set([
   'sin', 'cos', 'tan', 'sec', 'csc', 'cot',
   'sinh', 'cosh', 'tanh', 'sech', 'csch', 'coth',
   'asin', 'acos', 'atan', 'asec', 'acsc', 'acot',
-  'asinh', 'acohs', 'atanh', 'asech', 'acsch', 'acoth',
+  'asinh', 'acosh', 'atanh', 'asech', 'acsch', 'acoth',
 
   'det', 'trace', 're', 'im',
   'exp', 'log', 'log2', 'log10',
@@ -221,7 +221,7 @@ function _variable_name_to_expr(pieces, allow_subscript) {
 //                for a command_finished message to come in from it.
 //   - 'long_running': Same as 'running', but we switch into this state from 'running'
 //                     after a short time interval has passed without completion.
-//                     This is used for the (typical) case where computations finish
+//                     This is done for the (typical) case where computations finish
 //                     quickly, to reduce visual clutter/popping.
 class PyodideInterface {
   constructor(app_component) {
@@ -392,7 +392,7 @@ class PyodideInterface {
   // Usually this is just a single SymPyExpr.  For cases like getting an array
   // of results from SymPy, or solving simultaneous equations for multiple variables,
   // we may get a list of results arranged into grid cells each with a row and column.
-  // Currently these are turned into matrix ArrayExpr (with no matrix delimiters).
+  // Currently these are turned into a matrix ArrayExpr (with no matrix delimiters).
   _expr_from_result_grid(result_grid) {
     if(result_grid.length === 1) {
       const item = result_grid[0];
@@ -411,6 +411,7 @@ class PyodideInterface {
         if(item.row > nrows) nrows = item.row;
         if(item.col > ncols) ncols = item.col;
       }
+      // Build an initial matrix of blank TextExprs.
       const elt_exprs = [];
       for(let row = 0; row < nrows; row++) {
         const row_exprs = [];
@@ -418,6 +419,7 @@ class PyodideInterface {
           row_exprs.push(TextExpr.blank());
         elt_exprs.push(row_exprs);
       }
+      // Write the "sparse" results into the matrix of blanks.
       for(const item of result_grid) {
         const sympy_expr = new SymPyExpr(item.srepr, item.latex);
         elt_exprs[item.row-1][item.col-1] = sympy_expr;
@@ -442,6 +444,7 @@ class PyodideInterface {
       this.clear();
   }
 
+  // Build a string of Python code for executing the given SymPyCommand.
   generate_command_code(command) {
     const { function_name, is_method_call,
             arg_exprs, extra_args, transform_result_code } = command;
@@ -811,6 +814,30 @@ class ExprToSymPy {
     // TODO: This numbers the SymPySubexpressions, but this could be merged into the
     // SymPyAssignments instead of being separate.
     this.subexpression_count = 0;
+    // Normally, TextExpr('i') becomes 'I', the imaginary unit in SymPy.
+    // In some cases, this needs to be suppressed and 'i' treated as an ordinary
+    // variable.  Currently this happens if 'i' is used as a summation or product
+    // index.  In this case, the conversion also needs to be suppressed in the summand
+    // expression.  However, if the index variable is anything but 'i' we still want
+    // to convert 'i'->'I' in the summand.
+    // Compare: sum(i*i, 1 <= i <= 3) => 1 + 4 + 9 => 14 (real)
+    //          sum(j*i, 1 <= j <= 3) => i + 2i + 3i => 6i (complex)
+    // (This implies that you can't write imaginary literals at all inside a summation
+    // that uses 'i' as the index variable).  This is an unfortunate corner case of
+    // traditional math notation.  Using something like \imath for the imaginary unit
+    // consistently throughout would be "better".
+    this.suppress_i_to_I_conversion = false;
+  }
+
+  suppress_i_to_I_conversion_during(suppress /* = true */, fn) {
+    const old_setting = this.suppress_i_to_I_conversion;
+    // NOTE: once suppressed, it stays suppressed for the entire evaluation
+    // of 'fn', regardless if something inside "un-suppresses" it (for example
+    // an outer summation with 'i' index containing an inner summation with 'j' index).
+    this.suppress_i_to_I_conversion ||= suppress;
+    const retval = fn(this);
+    this.suppress_i_to_I_conversion = old_setting;
+    return retval;
   }
 
   // TODO: fix this (highlight offending_expr; also it should be offending_expr_path)
@@ -1007,14 +1034,15 @@ class ExprToSymPy {
 
   emit_text_expr(expr) {
     if(expr.looks_like_number())
-      return this.number(expr.text);
+      return this.number(expr.int_or_float_value());
     const variable_name = expr_to_variable_name(expr);
     if(variable_name) {
-      // Special case for 'i' (imaginary unit).
-      if(variable_name === 'i')
+      // Special case for 'i' (imaginary unit).  It gets converted to the
+      // SymPy 'I' literal.  This gets suppressed if 'i' is used as a
+      // summation/product index variable.
+      if(variable_name === 'i' && !this.suppress_i_to_I_conversion)
         return this.number('I');
-      else
-        return this.variable(variable_name);
+      return this.variable(variable_name);
     }
     else
       return this.error('Invalid variable name', expr);
@@ -1440,7 +1468,7 @@ class SubscriptSuperscriptAnalyzer extends Analyzer {
       return this.emitter.fncall('Mul', [
         base_expr_node,
         this.emitter.fncall('divide', [
-          this.emitter.symbol('pi'),
+          this.emitter.number('pi'),
           this.emitter.number(180)])]);
     else
       return null;    
@@ -2366,7 +2394,7 @@ class InfixAnalyzer extends Analyzer {
     switch(op_name) {
     case '*': return {fn: 'Mul', prec: 3};
     case 'cdot':
-    case 'cross': return {fn: 'Mul', prec: 3};
+    case 'times': return {fn: 'Mul', prec: 3};
     case '/':  return {fn: 'divide', prec: 3};
     case '+': return {fn: 'Add', prec: 2};
     case '-': return {fn: 'subtract', prec: 2};
@@ -2498,19 +2526,25 @@ class SumOrProductAnalyzer extends Analyzer {
     if(operator_info.error_message)
       return this.failure(operator_info.error_message, index);
     index++;
-    // Get the "argument" to the sum/product operator (one or more terms).
-    const [summand_node, new_index] =
-          this.scan_implicit_product(exprs, index, stop_index);
-    if(summand_node) {
-      const command_node = this.build_summation_command(
-        summand_node, operator_info.operator_type, operator_info.variable_expr,
-        operator_info.lower_limit_expr, operator_info.upper_limit_expr);
-      return this.success(command_node, new_index);
-    }
-    else 
-      return this.failure(
-        'No valid expression to right of ' + operator_info.operator_type,
-        index);
+    // Using 'i' as the index variable needs some special handling
+    // so that it's not treated as the imaginary unit.
+    return this.emitter.suppress_i_to_I_conversion_during(
+      operator_info.variable_expr.is_text_expr_with('i'),
+      () => {
+        // Get the "argument" to the sum/product operator (one or more terms).
+        const [summand_node, new_index] =
+              this.scan_implicit_product(exprs, index, stop_index);
+        if(summand_node) {
+          const command_node = this.build_summation_command(
+            summand_node, operator_info.operator_type, operator_info.variable_expr,
+            operator_info.lower_limit_expr, operator_info.upper_limit_expr);
+          return this.success(command_node, new_index);
+        }
+        else return this.failure(
+          'No valid expression to right of ' + operator_info.operator_type,
+          index);
+      }
+    );
   }
 
   build_summation_command(summand_node, command_name, variable_expr,
@@ -2588,7 +2622,7 @@ class SumOrProductAnalyzer extends Analyzer {
       switch(expr.operator_text_at(1)) {
       case '<=': case 'le': break;
       case '<': case 'lt':
-        lower_limit_expr = lower_limit_expr.increment(-1);
+        upper_limit_expr = upper_limit_expr.increment(-1);
         break;
       default: return null;
       }
@@ -2632,7 +2666,7 @@ class LimitAnalyzer extends Analyzer {
           this.emitter.emit_expr(limit_info.variable_expr),
           this.emitter.emit_expr(limit_info.limit_value_expr),
           this.emitter.string(limit_info.direction)]);
-      return this.success(command_node, index);
+      return this.success(command_node, new_index);
     }
     else return this.failure(
       'No valid expression to right of lim', index);
@@ -2681,14 +2715,14 @@ class LimitAnalyzer extends Analyzer {
        expr.superscript_expr && !expr.subscript_expr &&
        ['+', '-'].some(dir_string =>
          expr.superscript_expr.is_text_expr_with(dir_string))) {
-      limit_value_expr = val_expr.base_expr;
-      direction = val_expr.superscript_expr.is_text_expr_with('+') ? '+' : '-';
+      limit_value_expr = expr.base_expr;
+      direction = expr.superscript_expr.is_text_expr_with('+') ? '+' : '-';
     }
     else if(expr.is_postfix_expr() &&
             ['+', '-'].some(dir_string =>
               expr.operator_expr.is_text_expr_with(dir_string))) {
-      limit_value_expr = val_expr.base_expr;
-      direction = val_expr.operator_expr.is_text_expr_with('+') ? '+' : '-';
+      limit_value_expr = expr.base_expr;
+      direction = expr.operator_expr.is_text_expr_with('+') ? '+' : '-';
     }
     return [limit_value_expr, direction];
   }
