@@ -1548,6 +1548,12 @@ class Document {
       deleted_items];
   }
 
+  // Delete all items (regardless of the selection index), returning
+  // an empty document along with a list of all the original items.
+  delete_all() {
+    return [new Document(), this.items];
+  }
+
   move_selection_by(offset) {
     let new_index = this.selection_index + offset;
     if(new_index < 0) new_index = 0;

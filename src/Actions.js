@@ -876,12 +876,22 @@ class InputContext {
     return preserve ? stack : new_stack;
   }
 
+  // NOTE: '*' prefix argument transfers all items from document to stack,
+  // regardless of the selection index.  Otherwise, items are taken starting
+  // at the current document selection index.
   do_extract_from_document(stack, preserve) {
     const document = this.app_state.document;
-    const item_count = this._get_prefix_argument(1, document.items.length);
-    if(document.selection_index < item_count)
-      return this.error_flash_document();  // not enough items available at/above selection
-    const [new_document, deleted_items] = document.delete_selection(item_count);
+    let new_document, deleted_items;
+    if(this.prefix_argument && this.prefix_argument < 0) {
+      // Special case handling for '*' prefix argument.
+      [new_document, deleted_items] = document.delete_all();
+    }
+    else {
+      const item_count = this._get_prefix_argument(1 /*, document.items.length */);
+      if(document.selection_index < item_count)
+        return this.error_flash_document();  // not enough items available at/above selection
+      [new_document, deleted_items] = document.delete_selection(item_count);
+    }
     const new_items = deleted_items.map(item => item.clone());
     if(!preserve)
       this.update_document(new_document);

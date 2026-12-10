@@ -2007,7 +2007,7 @@ class DelimiterExpr extends Expr {
   is_flex_inline_fraction() {
     return this.is_blank_delimiters() &&
       this.inner_expr.is_infix_expr() &&
-      this.inner_expr.operand_count === 1 &&
+      this.inner_expr.operator_count() === 1 &&
       this.inner_expr.operator_text_at(0) === '/';
   }
 
