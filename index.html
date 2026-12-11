@@ -1023,7 +1023,7 @@
             <td><span class="k">h</span> <code>x\Leftarrow y</code> <em>(<strong>h</strong>as)</em></td>
           </tr>
           <tr>
-            <td><span class="k">H</span> <code>x\Longleftarrow y</code></em></td>
+            <td><span class="k">H</span> <code>x\Longleftarrow y</code></td>
             <td>
               <span class="k">i</span>
               <code>\left\langle x\,\middle\vert\,y\right\rangle</code>
@@ -1443,8 +1443,27 @@
         <li><span class="k">Ctrl&nbsp;g</span> <code>x\Rightarrow g(x)</code></li>
       </ul>
 
-      <p><strong>Vertical Stacking:</strong></p>
+      <p><strong>Special Notation:</strong></p>
       <ul class="keybindings">
+        <li>
+          <span class="k">^</span> <code>x\enspace y \Rightarrow x\cdot{10}^y</code>
+          &nbsp;&nbsp;Scientific notation, for example:
+          <code>1.23\cdot{10}^{-4}</code>
+        </li>
+        <li>
+          <span class="k">|</span> <code>x\enspace y \Rightarrow \left.x\right\vert_{y}</code>
+          &nbsp;&nbsp;&quot;Where&quot; notation, for example:
+          <code>\left.\frac{1}{\sqrt{1-x^2}}\right\vert_{x=1/2}</code>
+        </li>
+        <li>
+          <span class="k">!</span>
+          &quot;Negate&quot; a relational operator by putting a slash through it.
+          If already negated, the slash is removed instead
+          (<code>\subseteq \,\Leftrightarrow\, \not\subseteq</code>).
+          For infix expressions, the operator most recently used to create the expression
+          is the one negated.
+          Example: <code>x&le;y \Leftrightarrow x\nleq y</code>
+        </li>
         <li>
           <span class="k">{</span> <code>x\enspace y \Rightarrow \overbrace{x}^y</code>
           &nbsp;&nbsp;
@@ -1557,27 +1576,8 @@
           expression.  For fractions, the numerator or denominator is extracted.
         </li>
         <li>
-          <span class="k">|</span> <code>x\enspace y \Rightarrow \left.x\right\vert_{y}</code>
-          &nbsp;&nbsp;&quot;Where&quot; notation, for example:
-          <code>\left.\frac{1}{\sqrt{1-x^2}}\right\vert_{x=1/2}</code>
-        </li>
-        <li>
-          <span class="k">^</span> <code>x\enspace y \Rightarrow x\cdot{10}^y</code>
-          &nbsp;&nbsp;Scientific notation, for example:
-          <code>1.23\cdot{10}^{-4}</code>
-        </li>
-        <li>
           <span class="k">Enter</span> <code>x\enspace y\enspace z \Rightarrow x_y^z</code>
           (shortcut for adding a subscript and superscript at once)
-        </li>
-        <li>
-          <span class="k">!</span>
-          &quot;Negate&quot; a relational operator by putting a slash through it.
-          If already negated, the slash is removed instead
-          (<code>\subseteq \,\Leftrightarrow\, \not\subseteq</code>).
-          For infix expressions, the operator most recently used to create the expression
-          is the one negated.
-          Example: <code>x&le;y \Leftrightarrow x\nleq y</code>
         </li>
         <li>
           <span class="k">&#39;</span>
@@ -2809,7 +2809,7 @@
           (or try to find the zeroes of an expression like <code>x^2-3</code>).
           If there are multiple solutions, they will be grouped into an array structure which can be
           split apart with the <span class="k">/</span><span class="k">z</span> (dissolve) command if needed.
-          <br /><strong>Simultaneous equations:</strong>
+          <br><strong>Simultaneous equations:</strong>
           To solve two or more equations simultaneously, place the equations in an
           <em>aligned structure</em> using the
           <span class="k">|</span><span class="k">a</span> <em>(align)</em>
