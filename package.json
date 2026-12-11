@@ -1,6 +1,6 @@
 {
   "name": "rpnlatex",
-  "version": "1.5.2",
+  "version": "1.5.3",
   "description": "RPN-style LaTeX editor/scratchpad",
   "private": true,
   "type": "module",
