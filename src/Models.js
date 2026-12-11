@@ -18,7 +18,7 @@ import {
   double_to_expr
 } from './SymPy';
 import {
-  TextItemParser
+  ExprParser, TextItemParser
 } from './Parsers';
 
 
@@ -248,6 +248,145 @@ class TextEntryState {
       this.cursor_position = 0;
     else if(direction === 'end')
       this.cursor_position = this.current_text.length;
+  }
+
+  // See InputContext.do_finish_text_entry().
+  // textstyle determines what the entered text becomes:
+  //   'algebraic' - ExprItem with "parsed" italic math text
+  //   'roman_text' - Expr with \mathrm{...}, where ... is always a TextExpr (not parsed as a math)
+  //   'operatorname' - Similar to 'roman_text' but use \operatorname instead of \mathrm
+  //   'latex' - ExprItem with arbitrary 0-argument latex command
+  //   'latex_unary' - ExprItem with 1-argument (from stack) latex command
+  //   'latex_infix' - InfixExpr with 0-argument latex command and 2 arguments from the stack
+  //   'text' - TextItem
+  //   'heading' - TextItem with is_heading flag set
+  //   'conjunction' - "X  iff  Y" style InfixExpr conjunction
+  //   'bold_conjunction' - same but the "iff" is bolded
+  //   'tag' - set the tag_string of the stack top
+  //   'tag_with_parentheses' - same as 'tag' but automatically surround with parentheses
+  //   'label' - attach roman font textual prefix (e.g. x => 'Therefore: x')
+  //   'bold_label' - same but prefix text is bolded
+  //   'mhchem_formula' - \ce{...} chemical formula
+  //   'mhchem_unit' - \pu{...} physical unit expression
+  finish_text_entry(stack, textstyle) {
+    if(this.is_empty() &&
+       !(textstyle === 'tag' || textstyle === 'tag_with_parentheses'))
+      return null;
+    const text = this.current_text;
+    const trimmed_text = text.trim();  // will be recorded as item.source_string
+
+    if(textstyle === 'text' || textstyle === 'heading') {
+      // Text entry mode - create TextItems.
+      let item;
+      try { item = TextItem.parse_string(trimmed_text); }
+      catch(e) {
+        // TODO: improve error reporting
+        return {error: 'Syntax error'};
+      }
+      if(item) {
+        if(textstyle === 'heading') item.is_heading = true;
+        return {item: item};
+      }
+      else return {error: 'Syntax error'};
+    }
+
+    // Other cases here create ExprItems.
+    let new_expr = null;
+    if(textstyle === 'roman_text')
+      new_expr = Expr.roman_text_to_expr(text);
+    else if(textstyle === 'operatorname') {
+      // Similar to 'roman_text' but filter out anything but alphanumeric characters,
+      // spaces and dashes for use inside \operatorname{...}.
+      // Currently in KaTeX, spaces need to be explicitly converted to \, inside \operatorname.
+      const sanitized_text = text
+            .replaceAll(/[^a-zA-Z0-9- ]/g, '')
+            .replaceAll(' ', "\\,");
+      new_expr = new CommandExpr('operatorname', [new TextExpr(sanitized_text)]);
+      // TODO: detect built-in operator names like 'sin' and convert them to \sin instead
+      // of \operatorname{sin}.
+      // TODO: maybe handle empty sanitized_text specially
+    }
+    else if(textstyle === 'latex') {
+      // NOTE: do_append_text_entry should only allow alphabetic characters through,
+      // so no real need to do sanitization here.
+      new_expr = new CommandExpr(trimmed_text);
+    }
+    else if(textstyle === 'latex_unary') {
+      // Create a LaTeX command with one argument from the stack.
+      // This is invoked by Shift+Enter from latex entry mode, so there
+      // was no opportunity to verify there was one expression on the stack
+      // beforehand.  This is checked for explicitly here instead and the
+      // updated stack with the argument expression removed and the new
+      // command expression pushed is returned directly.
+      if(stack.check_exprs(1)) {
+        const [new_stack, argument_expr] = stack.pop_exprs(1);
+        new_expr = new CommandExpr(trimmed_text, [argument_expr]);
+        return {expr: new_expr, new_stack: new_stack};
+      }
+      else return {error: 'Invalid LaTeX'};
+    }
+    else if(textstyle === 'latex_infix') {
+      // Combine x,y from the stack into an InfixExpr with the LaTeX command
+      // as the infix operator.  Like with 'latex_unary', we need to explicitly
+      // check for two expressions on the stack.
+      if(stack.check_exprs(2)) {
+        const [new_stack, left_expr, right_expr] = stack.pop_exprs(2);
+        new_expr = left_expr.combine_infix(
+          right_expr, new CommandExpr(trimmed_text));
+        return {expr: new_expr, new_stack: new_stack};
+      }
+      else return {error: 'Invalid LaTeX'};
+    }
+    else if(textstyle === 'conjunction' ||
+            textstyle === 'bold_conjunction') {
+      const [new_stack, left_expr, right_expr] = stack.pop_exprs(2);
+      new_expr = Expr.combine_with_conjunction(
+        left_expr, right_expr,
+        trimmed_text, textstyle === 'bold_conjunction');
+      return {expr: new_expr, new_stack: new_stack};
+    }
+    else if(textstyle === 'tag' ||
+            textstyle === 'tag_with_parentheses') {
+      const [new_stack, item] = stack.pop_items(1);
+      const new_item = item.with_tag(
+        trimmed_text.length === 0 ? null :
+          textstyle === 'tag_with_parentheses' ?
+          ['(', trimmed_text, ')'].join('') : trimmed_text);
+      return {item: new_item, new_stack: new_stack};
+    }
+    else if(textstyle === 'label' ||
+            textstyle === 'bold_label') {
+      // TODO: allow adding labels to TextItems as well as ExprItems
+      const [new_stack, expr] = stack.pop_exprs(1);
+      const labelled_expr = new SequenceExpr([
+        new CommandExpr(
+          textstyle === 'bold_label' ? 'textbf' : 'text',
+          [new TextExpr(LatexEmitter.latex_text_escape(
+            // A trailing ':' is always added automatically;
+            // if the user entered one manually, clip it off first.
+            trimmed_text.replace(/:\s*$/, '') + ':'))]),
+        new CommandExpr('enspace'),  // \enspace looks "better" than a plain space
+        expr]);
+      return {expr: labelled_expr, new_stack: new_stack};
+    }
+    else if(textstyle === 'mhchem_formula' ||
+            textstyle === 'mhchem_unit') {
+      new_expr = new CommandExpr(
+        textstyle === 'mhchem_unit' ? 'pu' : 'ce',
+        [new TextExpr(trimmed_text)]);
+    }
+    else {
+      // Default: assume textstyle === 'algebraic'
+      try { new_expr = ExprParser.parse_string(trimmed_text); }
+      catch(e) {
+        // TODO: special ParserError exception classes,
+        // re-throw other errors.
+        return {error: e.message};
+      }
+      if(!new_expr)
+        return {error: 'Syntax error'};
+    }
+    return {expr: new_expr};
   }
 }
 
