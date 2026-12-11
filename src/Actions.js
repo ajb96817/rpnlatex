@@ -1630,7 +1630,14 @@ class InputContext {
     const trimmed_text = text.trim();  // will be recorded as item.source_string
     if(textstyle === 'text' || textstyle === 'heading') {
       // Text entry mode - create TextItems.
-      let item = TextItem.parse_string(trimmed_text);
+      let item;
+      try {
+        item = TextItem.parse_string(trimmed_text);
+      }
+      catch(e) {
+        // TODO: improve error reporting
+        this.report_error('Syntax error');
+      }
       if(item) {
         if(textstyle === 'heading') item.is_heading = true;
         this._cancel_text_entry(stack);
@@ -1751,7 +1758,7 @@ class InputContext {
       catch(e) {
         // TODO: special ParserError exception classes,
         // re-throw other errors.
-        this.report_error(e.message);
+        this.report_error('Syntax error');
       }
       if(!new_expr) {
         this.suppress_undo();
