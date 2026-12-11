@@ -84,8 +84,7 @@ class Keymap {
     else if(mode_map['[alnum]'] && /^[a-zA-Z0-9]$/.test(key))
       return mode_map['[alnum]'];
     else if(mode_map['[delegate]'] && !in_delegate_lookup) {
-      const command = this.lookup_binding(
-        mode_map['[delegate]'], key, true);
+      const command = this.lookup_binding(mode_map['[delegate]'], key, true);
       if(command) return command;
       // (fall through and try [default] if not found in the delegate keymap)
     }
@@ -110,12 +109,11 @@ const keybinding_table = {
     'Shift+Enter': "edit_item",
     'Backspace': "pop",
     'Shift+Backspace': "nip",
-    
     ' ': "concat",
-    'Shift+ ': "concat false",
+    'Shift+ ': "concat false",  // skip autoparenthesization
     '!': "push !;concat",  // creates a PostfixExpr, see Expr.concatenate()
     '^': "superscript",
-    "`": "superscript",
+    "`": "alias ^",
     '<': "infix <",
     '>': "infix >",
     '+': "infix +",
@@ -428,6 +426,7 @@ const keybinding_table = {
     'Ctrl+ArrowRight': "alias End",
     'Ctrl+f': "alias ArrowRight",
     'Ctrl+b': "alias ArrowLeft",
+
     '[default]': "append_text_entry",
   },
 
@@ -601,7 +600,7 @@ const keybinding_table = {
     'O': "overunderset overset",
     'ArrowUp': "alias O",
     'p': "parenthesize;push P;typeface blackboard;swap;function_call",  // P(X) (probability)
-    'P': "infix \\,\\vert\\,;parenthesize;push P;typeface blackboard;swap;function_call",  // P(y|x)
+    'P': "infix \\,\\vert\\,;parenthesize;push P;typeface blackboard;swap;function_call",  // P(x|y)
     'q': "operator sqrt",
     'Q': "operator sqrt[3]",
     'r': "infix ,;autoparenthesize 2;parenthesize;function_call",  // f x y -> f(x,y)
@@ -1051,7 +1050,6 @@ const keybinding_table = {
   },
 
   // [=] prefix: relational operators
-  // NOTE: some of these duplicate (alias) what is in [,], like [=][t]
   // NOTE: since [=] doesn't trap digits for a prefix_argument,
   // these bindings don't use multi_infix, so items are only joined
   // in pairs with "relational" operators.
@@ -1224,7 +1222,7 @@ const keybinding_table = {
     'S': "typeface sans_serif_italic",
     't': "prefix \\to",
     'T': "prefix \\longrightarrow",
-    'u': "typeface roman;make_bold;hat hat",
+    'u': "typeface roman;make_bold;hat hat",  // unit vector
     'U': "operator utilde",
     'v': "hat vec",
     'V': "operator overrightharpoon",
@@ -1289,8 +1287,8 @@ const keybinding_table = {
     // List building:
     ',': "infix_list ,",  // x,y,z
     '.': "infix_list , \\dots",  // x,y,...,z
-    '>': "infix_list ,;push \\dots;infix ,",  // x,y,z,... (Shift+[.])
-    '<': "infix_list ,;push \\dots;swap;infix ,",  // ...,x,y,z  (Shift+[,])
+    '>': "infix_list ,;push \\dots;infix ,",  // x,y,z,...
+    '<': "infix_list ,;push \\dots;swap;infix ,",  // ...,x,y,z
     ';': "infix_list semicolon",  // x;y;z
     '+': "infix_list +",  // x+y+z
     'p': "infix_list +;push \\cdots;infix +",  // x+y+z+...
@@ -1329,7 +1327,7 @@ const keybinding_table = {
     'V': "finish_build_matrix Vmatrix",
     '(': "finish_build_matrix pmatrix",
     '[': "finish_build_matrix bmatrix",
-    'Enter': "alias [",  // undocumneted
+    'Enter': "alias [",  // undocumented
     '{': "finish_build_matrix Bmatrix",
   },
 
@@ -1422,9 +1420,9 @@ const keybinding_table = {
     '|': "sympy .subs 3",
     'd': "sympy diff 1",
     'D': "sympy diff 2",
+    'f': "sympy factor 1",
     'i': "sympy integrate 1",
     'I': "sympy integrate 2",
-    'f': "sympy factor 1",
     'l': "mode linear_algebra",
     'm': "mode manipulate",
     'q': "mode diffeq",
@@ -1528,9 +1526,9 @@ const keybinding_table = {
     'C': "sympy cosine_transform 3",
     'c': "push x;push k;sympy cosine_transform 3",
     'S': "sympy sine_transform 3",
-    'm': "push x;push s;sympy mellin_transform 4",
-    'M': "sympy mellin_transform 4",
     's': "push x;push k;sympy sine_transform 3",
+    'M': "sympy mellin_transform 4",
+    'm': "push x;push s;sympy mellin_transform 4",
     'L': "sympy laplace_transform 3",
     'l': "push t;push s;sympy laplace_transform 3",
     'H': "sympy hankel_transform 4",
@@ -1544,9 +1542,9 @@ const keybinding_table = {
     'C': "sympy inverse_cosine_transform 3",
     'c': "push k;push x;sympy inverse_cosine_transform 3",
     'S': "sympy inverse_sine_transform 3",
-    'm': "push s;push x;sympy inverse_mellin_transform 4",
-    'M': "sympy inverse_mellin_transform 4",
     's': "push k;push x;sympy inverse_sine_transform 3",
+    'M': "sympy inverse_mellin_transform 4",
+    'm': "push s;push x;sympy inverse_mellin_transform 4",
     'L': "sympy inverse_laplace_transform 3",
     'l': "push s;push t;sympy inverse_laplace_transform 3",
     'H': "sympy inverse_hankel_transform 4",

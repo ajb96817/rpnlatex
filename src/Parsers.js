@@ -205,6 +205,18 @@ const expr_tokenizer_pattern_table = [
   [/\}/y,        'right_brace']
 ];
 
+
+// TODO: There are a few minor problems with the parsing:
+// - f(x+1) is parsed as a function call, but so is n(n+1).
+//   Writing 'n (n+1)' doesn't help because whitespace is filtered
+//   out right away after tokenization.
+// - 'n*(n+1)' works but results in "n \cdot (n+1)".  It would be better
+//   to not have the \cdot, but we still want, e.g.: 'x*y' => "x \cdot y".
+// - '2(x+1)' gets correctly turned into a product, without \cdot, but only
+//   because we explicitly look for a literal number.
+// This is mostly cosmetic, and arguably "calling" a number n could be interpreted
+// as a function n(x) := n*x anyways, but this should be revisited eventually.
+// Error handling needs to be improved too (showing the user where the error is).
 class ExprParser extends Parser {
   static parse_string(s) {
     const result = Tokenizer.tokenize_expr(s);
@@ -226,8 +238,8 @@ class ExprParser extends Parser {
 
   constructor(tokens) {
     super(tokens);
-    this.tokens = this.tokens.filter(
-      token => token.type !== 'whitespace');
+    this.tokens = this.tokens
+      .filter(token => token.type !== 'whitespace');
   }
 
   parse_expr() {
@@ -273,16 +285,16 @@ class ExprParser extends Parser {
   }
 
   _combine_expr_terms(terms, operator_tokens) {
-    const operator_exprs = operator_tokens.map(
-      token => this._infix_op_for_token(token));
-    let split_at_index = operator_tokens.findLastIndex(
-      token => token.type === 'relation');
-    if(split_at_index < 0) split_at_index = 0;
+    const operator_exprs = operator_tokens
+          .map(token => this._infix_op_for_token(token));
+    let split_at_index = operator_tokens
+        .findLastIndex(token => token.type === 'relation');
+    if(split_at_index < 0)
+      split_at_index = 0;
     if(operator_exprs.length === 0)
       return terms[0];
-    else
-      return new InfixExpr(
-        terms, operator_exprs, split_at_index);
+    else return new InfixExpr(
+      terms, operator_exprs, split_at_index);
   }
 
   _infix_op_for_token(token) {
@@ -333,8 +345,7 @@ class ExprParser extends Parser {
     let i = factors.length-1;
     while(i >= 0) {
       if(i >= 1) {
-        const combined = this._combine_factor_pair(
-          factors[i-1], factors[i]);
+        const combined = this._combine_factor_pair(factors[i-1], factors[i]);
         if(combined) {
           new_factors.push(combined);
           i -= 2;
@@ -358,6 +369,8 @@ class ExprParser extends Parser {
       else
         return null;
     }
+    else if(rhs.is_delimiter_expr() && lhs.is_text_expr_with_number())  // e.g. 2(x+1)
+      return lhs.concatenate(rhs);  // 2*(x+1)
     else if(rhs.is_delimiter_expr() && !lhs.is_delimiter_expr())
       return new FunctionCallExpr(lhs, rhs);  // f(x)
     else
