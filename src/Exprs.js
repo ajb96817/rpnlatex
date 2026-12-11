@@ -146,7 +146,7 @@ class Expr {
   // (for the text pieces) and PlaceholderExprs.
   static roman_text_to_expr(string) {
     const pieces = string.split('[]');
-    let exprs = [];
+    const exprs = [];
     for(const [i, piece] of pieces.entries()) {
       if(piece.length > 0)
         exprs.push(FontExpr.roman_text(piece));
@@ -1710,14 +1710,16 @@ class TextExpr extends Expr {
       return super.as_logical_negation();
   }
 
-  looks_like_number() { return /^-?\d*\.?\d*$/.test(this.text); }
-  looks_like_integer() { return /^-?\d+$/.test(this.text); }
+  looks_like_integer() { return !isNaN(parseInt(this.text)); }
   looks_like_floating_point() { return !isNaN(parseFloat(this.text)); }
-  looks_like_negative_number() { return /^-\d*\.?\d+$/.test(this.text); }
-
+  looks_like_number() { return !isNaN(this.int_or_float_value()); }
+  looks_like_negative_number() {
+    const value = this.int_or_float_value();
+    return !isNaN(value) && value < 0;
+  }
   // Convert the text to an integer or floating-point number if possible.
-  // This is mainly used for SymPy to "normalize" some special cases like
-  // '0004' which is valid in Javascript but not Python.
+  // NOTE: Some legal syntax like '0004' is valid in JS but not Python
+  // so be sure to use this when passing "numbers" to SymPy.
   // Returns NaN if the conversion fails.
   int_or_float_value() {
     const int_value = parseInt(this.text);

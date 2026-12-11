@@ -619,7 +619,7 @@ class UndoStack {
 //
 // Documents (AppStates) are serialized with msgpack, while
 // Settings uses JSON.
-
+//
 // Generally, there should be only one localStorage key for a given filename,
 // but in case there wind up being multiples, the one with the most recent
 // timestamp is used.
