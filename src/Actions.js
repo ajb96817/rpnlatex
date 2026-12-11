@@ -1182,6 +1182,9 @@ class InputContext {
     return new_stack.push_expr(expr);
   }
 
+  // TODO: extra parameter to skip bolding subscripts/superscripts.
+  // Generally, we don't want to skip that, but for some commands it would
+  // be better to bold only the 'a' in 'a_1' (e.g.: [.][u]).
   do_make_bold(stack) {
     const [new_stack, item] = stack.pop_items(1);
     return new_stack.push_item(item.as_bold());

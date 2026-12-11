@@ -773,17 +773,6 @@ class FontExpr extends Expr {
 
   dissolve() { return [this.expr]; }
 
-  // Overridden from Expr class (apply the hat inside if this is just
-  // something like a font size adjustment or a bold).
-  with_hat(hat_op) {
-    if(this.typeface === 'normal')
-      return this.replace_subexpression(
-        0 /* this.expr */,
-        this.expr.with_hat(hat_op));
-    else
-      return super.with_hat(hat_op);
-  }
-
   // If this FontExpr is a "no-op", remove it by returning the wrapped expression directly.
   unwrap_if_possible() {
     if(this.typeface === 'normal' && !this.is_bold && this.size_adjustment === 0)
