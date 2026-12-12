@@ -1397,7 +1397,7 @@ class SubscriptSuperscriptAnalyzer extends Analyzer {
        subscript_expr && subscript_expr.is_infix_expr() &&
        subscript_expr.operator_text_at(0) === '=') {
       if(superscript_expr)  // TODO: f_y^z => f(z)-f(y)
-        return this.error('Cannot use superscript here', expr);
+        return this.error('Cannot use superscript in "where" clause', base_expr);
       const lhs = subscript_expr.operand_exprs[0];
       const rhs = subscript_expr.extract_side_at(0, 'right');
       return this.emitter.method_call(

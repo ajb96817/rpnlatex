@@ -323,7 +323,7 @@ class TextEntryState {
         new_expr = new CommandExpr(trimmed_text, [argument_expr]);
         return {expr: new_expr, new_stack: new_stack};
       }
-      else return {error: 'Invalid LaTeX'};
+      else return {error: 'Need an expression on stack'};
     }
     else if(textstyle === 'latex_infix') {
       // Combine x,y from the stack into an InfixExpr with the LaTeX command
@@ -335,7 +335,7 @@ class TextEntryState {
           right_expr, new CommandExpr(trimmed_text));
         return {expr: new_expr, new_stack: new_stack};
       }
-      else return {error: 'Invalid LaTeX'};
+      else return {error: 'Need 2 expressions on stack'};
     }
     else if(textstyle === 'conjunction' ||
             textstyle === 'bold_conjunction') {
