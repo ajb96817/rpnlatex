@@ -172,7 +172,7 @@ class Parser {
   }
 
   // TODO: revisit; rename -> .error()
-  parse_error() { throw new Error('parse_error'); }
+  parse_error(msg = 'parse_error') { throw new Error(msg); }
 }
 
 
@@ -434,7 +434,7 @@ class ExprParser extends Parser {
       if(closing_token && closing_token.type === closing_delim_type)
         return new DelimiterExpr(left, right, inner_expr);
       else
-        return this.parse_error();
+        return this.parse_error('Closing delimiter mismatch');
     }
     else
       return null;

@@ -1711,9 +1711,10 @@ class TextExpr extends Expr {
   // so be sure to use this when passing "numbers" to SymPy.
   // Returns NaN if the conversion fails.
   int_or_float_value() {
-    const int_value = parseInt(this.text);
-    if(!isNaN(int_value)) return int_value;
-    return parseFloat(this.text);  // may be NaN
+    const float_value = parseFloat(this.text);
+    if(isNaN(float_value) || !isFinite(float_value))
+      return parseInt(this.text);
+    else return float_value;
   }
 }
 
