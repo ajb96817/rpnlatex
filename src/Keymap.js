@@ -18,6 +18,7 @@
 class Keymap {
   constructor() {
     this.bindings = keybinding_table;
+    this.allow_meta_greek_letters = false;  // enable/disable meta-key Greek input
   }
 
   // Convert a Javascript KeyboardEvent into a simple keyname string.
@@ -37,6 +38,13 @@ class Keymap {
     // switching shortcuts.  Ctrl+[digit] is still allowed.
     if(event.metaKey && /^\d$/.test(key))
       return null;
+    // Greek letters via Meta / Ctrl+Shift+Meta (lowercase)
+    // or Ctrl+Meta / Shift+Meta (uppercase).
+    if(this.allow_meta_greek_letters &&
+       event.metaKey && /^[a-zA-Z]$/.test(key)) {
+      const uppercase = event.ctrlKey != event.shiftKey;
+      return 'Greek+' + (uppercase ? key.toUpperCase() : key);
+    }
     // Ignore isolated modifier keypresses.
     if(['Meta', 'Shift', 'Alt', 'Control', 'Ctrl+Control', 'Ctrl+Meta'
        ].includes(key))
@@ -62,7 +70,7 @@ class Keymap {
   lookup_binding(mode, key, in_delegate_lookup = false) {
     const command = this._lookup_binding(mode, key, in_delegate_lookup);
     if(command && command.startsWith('alias ')) {
-      // Corner case: "alias semicolon" doesn't work.
+      // Corner case: "alias semicolon" doesn't work.  (Also "alias  " (space).)
       let [aliased_mode, aliased_key] = command.slice(6).split(' ');
       if(!aliased_key)
         [aliased_mode, aliased_key] = [mode, aliased_mode];  // 'alias x' without mode
@@ -220,6 +228,42 @@ const keybinding_table = {
     "Ctrl+'": "alias decoration '",
     'Ctrl+.': "alias decoration .",
     'Ctrl+Backspace': "alias stack n",
+
+    // Meta/Command keys can be used to enter Greek letters, unless
+    // something else on the OS intercepts them.  In that case use [:][letter] or [;][letter].
+    //   - Meta+letter => lowercase Greek
+    //   - Ctrl+Shift+Meta+C => also lowercase (in case Meta+letter is in use by the OS)
+    //   - Ctrl+Meta+a => uppercase Greek 
+    //   - Shift+Meta+C => also uppercase Greek
+    // Uppercase Greek letters that are the same as regular alphabet letters are omitted
+    // here (B, etc.) to avoid taking over unneccessary keys.
+    'Greek+a': "push \\alpha",      'Greek+b': "push \\beta",
+    'Greek+c': "push \\xi",         'Greek+d': "push \\delta",
+    'Greek+e': "push \\epsilon",    'Greek+f': "push \\phi",
+    'Greek+g': "push \\gamma",      'Greek+h': "push \\eta",
+    'Greek+i': "push \\iota",       'Greek+j': "push \\varphi",
+    'Greek+k': "push \\kappa",      'Greek+l': "push \\lambda",
+    'Greek+m': "push \\mu",         'Greek+n': "push \\nu",
+    'Greek+o': "push \\omega",      'Greek+p': "push \\pi",
+    'Greek+q': "push \\vartheta",   'Greek+r': "push \\rho",
+    'Greek+s': "push \\sigma",      'Greek+t': "push \\tau",
+    'Greek+u': "push \\upsilon",    'Greek+v': "push \\theta",
+    'Greek+w': "push \\omega",      'Greek+x': "push \\chi",
+    'Greek+y': "push \\psi",        'Greek+z': "push \\zeta",
+
+    /*'Greek+A': "push A",*/        /*'Greek+B': "push B",*/
+    'Greek+C': "push \\Xi",         'Greek+D': "push \\Delta",
+    'Greek+E': "push \\varepsilon", 'Greek+F': "push \\Phi",
+    'Greek+G': "push \\Gamma",      'Greek+H': "push \\mho",
+    /*'Greek+I': "push I",*/        'Greek+J': "push \\Phi",
+    'Greek+K': "push \\varkappa",   'Greek+L': "push \\Lambda",
+    'Greek+M': "push \\varpi",      'Greek+N': "push \\nabla",
+    'Greek+O': "push \\Omega",      'Greek+P': "push \\Pi",
+    'Greek+Q': "push \\Theta",      'Greek+R': "push \\varrho",
+    'Greek+S': "push \\Sigma",      'Greek+T': "push \\varsigma",
+    'Greek+U': "push \\Upsilon",    'Greek+V': "push \\Theta",
+    'Greek+W': "push \\Omega",      /*'Greek+X': "push X",*/
+    'Greek+Y': "push \\Psi",        /*'Greek+Z': "push Z",*/
   },
 
   // File Manager mode

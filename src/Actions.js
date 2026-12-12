@@ -1934,13 +1934,13 @@ class InputContext {
   }
 
   // Set various configuration options.
+  // value: 'on'/'off'/'toggle'
   do_config(stack, config_option, value) {
     let settings = this.settings;
     let layout = settings.layout;
     let full_refresh_needed = false;  // set to true if everything needs to be re-rendered afterwards
     let scratch, scratch2;
-    const logic = (val, s) =>
-          s === 'on' ? true : s === 'toggle' ? !val : false;
+    const logic = (val, s) => s === 'on' || (s === 'toggle' && !val);
     switch(config_option) {
     case 'zoom_factor':
     case 'helptext_zoom_factor':
@@ -1955,7 +1955,8 @@ class InputContext {
       layout[config_option] = scratch2 = Math.max(Math.min(scratch2, 80), -80);
       this.notify([
         config_option === 'helptext_zoom_factor' ? 'User guide zoom: ' : 'Zoom level: ',
-        scratch2 > 0 ? '+' : '', scratch2.toString()
+        scratch2 > 0 ? '+' : '',
+        scratch2.toString()
       ].join(''));
       break;
     case 'math_align':
