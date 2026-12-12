@@ -81,6 +81,8 @@ class Keymap {
       return mode_map['[alpha]'];
     else if(mode_map['[digit]'] && /^[0-9]$/.test(key))
       return mode_map['[digit]'];
+    else if(mode_map['Ctrl+[digit]'] && /^Ctrl\+[0-9]$/.test(key))
+      return mode_map['Ctrl+[digit]'];  // special case / hack
     else if(mode_map['[alnum]'] && /^[a-zA-Z0-9]$/.test(key))
       return mode_map['[alnum]'];
     else if(mode_map['[delegate]'] && !in_delegate_lookup) {
@@ -826,6 +828,7 @@ const keybinding_table = {
 
     // Ctrl aliases for all the subcommands; this makes it possible to
     // use e.g. [Ctrl+d][Ctrl+y] instead of [/][d][y].
+    'Ctrl+[digit]': "prefix_argument",
     'Ctrl+x': "alias x",
     'Ctrl+y': "alias y",
     'Ctrl+d': "alias d",
@@ -866,6 +869,7 @@ const keybinding_table = {
     '/': "swap;build_differential_form roman 1;swap;fraction",
 
     // Ctrl aliases, same as with normal 'derivative' mode.
+    'Ctrl+[digit]': "prefix_argument",
     'Ctrl+x': "alias x",
     'Ctrl+y': "alias y",
     'Ctrl+d': "alias d",
@@ -901,6 +905,7 @@ const keybinding_table = {
     'd': "alias j",
     
     // Ctrl aliases, same as with normal 'derivative' mode.
+    'Ctrl+[digit]': "prefix_argument",
     'Ctrl+p': "alias p",
     'Ctrl+q': "alias q",
     'Ctrl+j': "alias j",

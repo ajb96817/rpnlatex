@@ -485,8 +485,10 @@ class InputContext {
   //   return new_stack.push_expr(result_expr);
   // }
 
-  do_prefix_argument(stack) {
-    const key = this.last_keypress;
+  do_prefix_argument(stack, key = null) {
+    key ??= this.last_keypress;
+    if(key.startsWith('Ctrl+'))
+      key = key.slice(5);  // allow for Ctrl+3, etc.
     this.suppress_undo();
     this.switch_to_mode(this.mode);  // preserve current mode
     this.preserve_prefix_argument = true;
