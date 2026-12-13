@@ -229,8 +229,8 @@ const keybinding_table = {
     'Ctrl+.': "alias decoration .",
     'Ctrl+Backspace': "alias stack n",
 
-    // Meta/Command keys can be used to enter Greek letters, unless
-    // something else on the OS intercepts them.  In that case use [:][letter] or [;][letter].
+    // Meta/Command keys can be used to enter Greek letters, unless something else in the
+    // OS intercepts them.  In that case use [:][letter] or [;][letter].
     //   - Meta+letter => lowercase Greek
     //   - Ctrl+Shift+Meta+C => also lowercase (in case Meta+letter is in use by the OS)
     //   - Ctrl+Meta+a => uppercase Greek 
@@ -344,6 +344,7 @@ const keybinding_table = {
     'D': "alias d",
     'v': "alias d",
     'i': "scroll_to help_integrals",
+    'm': "scroll_to help_limits",
     'f': "scroll_to help_named_operators",
     ')': "scroll_to help_delimiters",
     '(': "alias )",
@@ -632,6 +633,7 @@ const keybinding_table = {
     'e': "push e;typeface roman;swap;superscript",  // e^x
     'E': "named_function exp",
     'f': "mode named_operator",
+    // 'g' unused
     'h': "mode hyperbolic",
     'i': "mode integral",
     'j': "push i;swap;concat;push e;typeface roman;swap;superscript",  // e^ix
@@ -640,6 +642,7 @@ const keybinding_table = {
     // 'K': "unrot;infix ,;swap;infix \\,\\vert\\,;autoparenthesize 2;parenthesize;function_call",  // f x y z -> f(x,y|z)
     'l': "push \\lim;swap;subscript",  // lim_{x}
     'L': "infix \\to;push \\lim;swap;subscript",  // lim_{y \to x}
+    'm': "mode limits",
     'n': "named_function ln",
     'N': "named_function log",
     'o': "autoparenthesize 2;parenthesize;function_call",  // f x -> f(x)  "[o]f"
@@ -827,6 +830,23 @@ const keybinding_table = {
     'Ctrl+d': "alias d",
     'Ctrl+a': "alias a",
     'Ctrl+ ': "build_differential_form normal 1;concat;concat",  // can't use alias for space
+  },
+
+  // [/][m] prefix: add li[m]its to an existing expression;
+  // these are analogous to the [/][i] integral mode commands but
+  // do not create the integral sign.
+  limits: {
+    'r': "push \\infty;negate;subscript;push \\infty;superscript",
+    'R': "push R;typeface calligraphic;subscript",
+    'n': "push \\infty;negate;subscript;integer 0;superscript",
+    'p': "integer 0;subscript;push \\infty;superscript",
+    'u': "integer 0;subscript;integer 1;superscript",
+    'U': "integer -1;subscript;integer 1;superscript",
+    't': "integer 0;subscript;integer 2;push \\pi;concat;superscript",
+    'T': "push \\pi;negate;subscript;push \\pi;superscript",
+    'P': "integer 0;subscript;push \\pi;superscript",
+    // 'l': "unrot;subscript;swap;superscript",
+    // 'm': "alias l",  // undocumented
   },
 
   // [/][d] prefix: derivative operations

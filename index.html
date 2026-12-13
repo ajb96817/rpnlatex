@@ -230,6 +230,10 @@
           <span class="k">/</span><span class="k">i</span>
           Build common types of <a href="#help_integrals">integral expressions</a>.
         </li>
+        <li>
+          <span class="k">/</span><span class="k">m</span>
+          Add common <a href="#help_limits">evaluation limits</a> to expressions.
+        </li>
         <li><span class="k">/</span><span class="k">f</span> Apply <a href="#help_named_operators">named operators</a>.</li>
         <li><span class="k">)</span> Enclose expressions in paired <a href="#help_delimiters">delimiters</a>.</li>
         <li><span class="k">|</span> Manipulate <a href="#help_arrays">arrayed structures</a> like matrices, vectors, or lists.</li>
@@ -1653,6 +1657,11 @@
           Subprefix for building <a href="#help_integrals">integral</a> expressions.
         </li>
         <li>
+          <span class="k">m</span>
+          Subprefix for adding commonly-used
+          <a href="#help_integrals">evaluation li<strong>m</strong>its</a> to expressions.
+        </li>
+        <li>
           <span class="k">f</span>
           Subprefix for applying <a href="#help_named_operators">named operators</a>.
         </li>
@@ -1958,6 +1967,34 @@
         Similarly to the <a href="#help_derivatives">derivative</a> commands,
         these integral commands can be accessed via <span class="k">Ctrl&nbsp;i</span>,
         which is an alias for <span class="k">/</span><span class="k">i</span>.
+      </p>
+
+      <h2 id="help_limits">
+        <span class="k">/</span><span class="k">m</span>
+        Evaluation Limits
+      </h2>
+      <p>
+        This prefix works like the <span class="k">/</span><span class="k">i</span>
+        integral mode above, but the &quot;limits&quot; are applied to an existing
+        expression rather than to a newly-created integral sign.
+        The keys:
+        <span class="k">r</span> <span class="k">R</span> <span class="k">p</span>
+        <span class="k">n</span> <span class="k">u</span> <span class="k">U</span>
+        <span class="k">t</span> <span class="k">T</span> <span class="k">P</span>
+        add the corresponding subscripts and superscripts.
+      </p>
+      <p>
+        This can be used to create traditional &quot;evaluate at limits&quot;
+        notation, using <span class="k">)</span><span class="k">w</span> first to
+        create a vertical bar on the right.
+      </p>
+      <p>
+        Example:
+        <code>\displaystyle{\frac{1}{x^2+1}}</code>
+        <span class="k">)</span><span class="k">w</span>
+        <code>\Rightarrow \displaystyle{\left.\frac{1}{x^2+1}\right\vert}</code>
+        <span class="k">/</span><span class="k">m</span><span class="k">p</span>
+        <code>\Rightarrow \displaystyle{\left.\frac{1}{x^2+1}\right\vert}^\infty_0</code>
       </p>
 
       <h2 id="help_named_operators">
