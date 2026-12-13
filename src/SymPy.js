@@ -1389,25 +1389,50 @@ class SubscriptSuperscriptAnalyzer extends Analyzer {
     return this.success(node, index);
   }
 
-  // Check for for "where" expressions of the form: f|_{x=y}.
-  // TODO: allow superscript for upper-minus-lower intervals.
+  // Check for for "where" expressions of the form "f|_{x=y}"
+  // for evaluation at a single point, or "f|_{x=a}^{x=b}"
+  // for f(b)-f(a).  In the latter case, the variable in the
+  // superscript (x=b) may be omitted (i.e. f|_{x=a}^b.
   analyze_where(base_expr, subscript_expr, superscript_expr) {
-    if(base_expr.is_delimiter_expr() &&
-       base_expr.left_type === '.' && base_expr.right_type === "\\vert" &&
-       subscript_expr && subscript_expr.is_infix_expr() &&
-       subscript_expr.operator_text_at(0) === '=') {
-      if(superscript_expr)  // TODO: f_y^z => f(z)-f(y)
-        return this.error('Cannot use superscript in "where" clause', base_expr);
-      const lhs = subscript_expr.operand_exprs[0];
-      const rhs = subscript_expr.extract_side_at(0, 'right');
-      return this.emitter.method_call(
+    if(!(base_expr.is_delimiter_expr() &&
+         base_expr.left_type === '.' && base_expr.right_type === "\\vert"))
+      return null;
+    if(!(subscript_expr && subscript_expr.is_infix_expr() &&
+         subscript_expr.operator_text_at(0) === '='))
+      return this.error("x=a evaluation point expected", base_expr);
+    const lhs = subscript_expr.operand_exprs[0];
+    const rhs = subscript_expr.extract_side_at(0, 'right');
+    const lower_subs_node = this.emitter.method_call(
+      this.emitter.emit_expr(base_expr.inner_expr),
+      'subs', [
+        this.emitter.emit_expr(lhs),
+        this.emitter.emit_expr(rhs)]);
+    // If there's a superscript, the expression at the "upper" point
+    // is also evaluated and the "lower" point is subtracted from that.
+    // For a superscript of the form 'x=b', the 'x' must also match the
+    // variable from the subscript.
+    if(superscript_expr) {
+      let upper_value_expr = superscript_expr;
+      if(superscript_expr.is_infix_expr() &&
+         superscript_expr.operator_text_at(0) === '=') {
+        const upper_variable_expr = superscript_expr.operand_exprs[0];
+        if(!upper_variable_expr.matches(lhs))
+          return this.error("Upper evaluation variable must match lower", base_expr);
+        upper_value_expr = superscript_expr.extract_side_at(0, 'right');
+      }
+      const upper_subs_node = this.emitter.method_call(
+        // NOTE: base expression gets emitted twice (two .subs() calls)
+        // so nested "where" expressions like this could lead to 2^n
+        // exponential growth.
         this.emitter.emit_expr(base_expr.inner_expr),
         'subs', [
           this.emitter.emit_expr(lhs),
-          this.emitter.emit_expr(rhs)]);
+          this.emitter.emit_expr(upper_value_expr)]);
+      // f(b) - f(a)
+      return this.emitter.fncall(
+        'subtract', [upper_subs_node, lower_subs_node]);
     }
-    else
-      return null;
+    else return lower_subs_node;
   }
 
   // e^x (both roman and normal 'e').
