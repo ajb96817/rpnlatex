@@ -1366,8 +1366,8 @@ const keybinding_table = {
     // Matrix row building:
     'm': "matrix_row matrix",
     ' ': "alias m",
-    'v': "matrix_row vmatrix",
-    'V': "matrix_row Vmatrix",
+    'd': "matrix_row vmatrix",
+    'n': "matrix_row Vmatrix",
     '(': "matrix_row pmatrix",
     '[': "matrix_row bmatrix",
     '{': "matrix_row Bmatrix",
@@ -1392,8 +1392,8 @@ const keybinding_table = {
     '[digit]': "prefix_argument",
     'm': "finish_build_matrix matrix",
     ' ': "alias m",
-    'v': "finish_build_matrix vmatrix",
-    'V': "finish_build_matrix Vmatrix",
+    'd': "finish_build_matrix vmatrix",
+    'n': "finish_build_matrix Vmatrix",
     '(': "finish_build_matrix pmatrix",
     '[': "finish_build_matrix bmatrix",
     'Enter': "alias [",  // undocumented
@@ -1403,8 +1403,8 @@ const keybinding_table = {
   change_matrix_type: {
     'm': "change_matrix_type matrix",
     ' ': "alias m",
-    'v': "change_matrix_type vmatrix",
-    'V': "change_matrix_type Vmatrix",
+    'd': "change_matrix_type vmatrix",
+    'n': "change_matrix_type Vmatrix",
     '(': "change_matrix_type pmatrix",
     '[': "change_matrix_type bmatrix",
     '{': "change_matrix_type Bmatrix",
