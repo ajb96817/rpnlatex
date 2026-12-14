@@ -325,8 +325,8 @@ class InputContext {
     // animation name is set.
     dom_element.style.animationPlayState = 'paused';
     // Switch to the alternate animation name and set it running.
-    const animation_names = ['_1', '_2'].map(suffix =>
-      [animation_base_name, theme_suffix, suffix].join(''));
+    const animation_names = ['1', '2'].map(suffix =>
+      [animation_base_name, theme_suffix, '_', suffix].join(''));
     dom_element.style.animationName = animation_names[
       dom_element.style.animationName === animation_names[0] ? 1 : 0];
     dom_element.style.animationPlayState = 'running';
