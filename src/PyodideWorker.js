@@ -32,7 +32,7 @@ async function load_pyodide_if_needed(index_url = '/') {
 async function pump_message_queue() {
   const queue = self.message_queue ?? [];
   while(queue.length > 0) {
-    const message = queue.pop();
+    const message = queue.shift();
     await handle_message(message);
   }
 }

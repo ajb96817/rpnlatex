@@ -1402,8 +1402,12 @@ class SubscriptSuperscriptAnalyzer extends Analyzer {
       return this.error("x=a evaluation point expected", base_expr);
     const lhs = subscript_expr.operand_exprs[0];
     const rhs = subscript_expr.extract_side_at(0, 'right');
+    // Get the base expression by itself so we don't have to potentially emit
+    // it twice if there's an upper limit (in that case nested "where" clauses
+    // could grow exponentially).
+    const base_expr_node = this.emitter.emit_expr(base_expr.inner_expr);
     const lower_subs_node = this.emitter.method_call(
-      this.emitter.emit_expr(base_expr.inner_expr),
+      base_expr_node,
       'subs', [
         this.emitter.emit_expr(lhs),
         this.emitter.emit_expr(rhs)]);
@@ -1421,10 +1425,7 @@ class SubscriptSuperscriptAnalyzer extends Analyzer {
         upper_value_expr = superscript_expr.extract_side_at(0, 'right');
       }
       const upper_subs_node = this.emitter.method_call(
-        // NOTE: base expression gets emitted twice (two .subs() calls)
-        // so nested "where" expressions like this could lead to 2^n
-        // exponential growth.
-        this.emitter.emit_expr(base_expr.inner_expr),
+        base_expr_node,
         'subs', [
           this.emitter.emit_expr(lhs),
           this.emitter.emit_expr(upper_value_expr)]);
