@@ -130,6 +130,7 @@ class App extends React.Component {
     const new_stack = app_state.stack.push_all_exprs(result_exprs);
     const new_app_state = new AppState(
       new_stack, app_state.document, app_state.properties);
+    new_app_state.is_dirty = true;
     this.setState({app_state: new_app_state});
   }
 

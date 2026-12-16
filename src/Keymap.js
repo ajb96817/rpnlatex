@@ -193,7 +193,7 @@ const keybinding_table = {
     'Ctrl+e': "alias operator e",  // exp(x): same as [/][e]
     'Ctrl+f': "parenthesize;push f;swap;function_call",
     'Ctrl+g': "parenthesize;push g;swap;function_call",
-    //'Ctrl+h' unused
+    'Ctrl+h': "push \\hslash",  // ??
     'Ctrl+i': "mode integral",
     'Ctrl+j': "alias stack j",
     'Ctrl+J': "alias stack J",  // undocumented

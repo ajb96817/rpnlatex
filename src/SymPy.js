@@ -1542,7 +1542,7 @@ class SubscriptSuperscriptAnalyzer extends Analyzer {
 //     sign(s) or else directly after the integrand.
 //   - A \frac integrand is scanned for differential(s) in its numerator
 //     (in the first or last positions), but "inline" fractions are not
-//     recognized: \int dx/x (this could be added)
+//     recognized: \int dx/x (this could be added).
 //   - Forms like \iint\frac{dx dy}{x+y} are allowed.
 //   - Cyclic integrals (\oint etc) are not recognized, but this could
 //     be added (just as synonyms for \int).
@@ -2307,6 +2307,8 @@ class CommandAnalyzer extends Analyzer {
     if(command_name === 'sqrt' && nargs === 1) {
       if(expr.options) {
         // sqrt[3], etc.  The option is assumed to be valid (positive integer).
+        // Currently there is no way for the user to enter arbitrary options;
+        // the only place this is used is [/][Q] for cube roots.
         return this.emitter.fncall(
           'root', [
             this.emitter.emit_expr(args[0]),
@@ -2321,7 +2323,7 @@ class CommandAnalyzer extends Analyzer {
     if(allowed_unary_sympy_functions.has(sympy_command) && nargs === 1)
       return this.emitter.fncall(sympy_command, this.emitter.emit_exprs(args));
     // Check for sin^2(x) where the ^2 is "baked in" to the command name.
-    // These are always trig commands with the same name in sympy so they
+    // These are always trig commands with the same name in SymPy so they
     // don't need to be "translated".
     if(command_name.endsWith('^2')) {
       const base_command_name = command_name.slice(0, -2);
@@ -2412,7 +2414,7 @@ class InfixAnalyzer extends Analyzer {
       this.emitter.fncall(operator_info.fn, [lhs_node, rhs_node]));
   }
 
-  // { fn: binary sympy function to apply
+  // { fn: binary SymPy function to apply
   //   prec: precedence, higher numbers bind tighter }
   infix_op_info(op_name) {
     // NOTE: Mul/Add/etc are "native" SymPy operators (classes);
