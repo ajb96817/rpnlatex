@@ -554,8 +554,8 @@ class SymPyCommand {
   }
 
   _set_default_parameters() {
-    if(this.is_method_call) return;
     this.extra_args = [];
+    if(this.is_method_call) return;
     switch(this.function_name) {
     case 'N':
       // Default precision is 15, lower it some for "legibility"
@@ -1708,7 +1708,7 @@ class IntegralAnalyzer extends Analyzer {
       return [];
     else if(expr.is_infix_expr())  // dx^dy
       return expr.operand_exprs.map(
-        operand_expr => this.analyze_differential_form()).flat(1);
+        operand_expr => this.analyze_differential_form(operand_expr)).flat(1);
     else if(expr.is_sequence_expr())
       return [expr.exprs[1]];  // [d x] sequence -> x
     else
@@ -1922,6 +1922,8 @@ class LeibnizDerivativeAnalyzer extends Analyzer {
     const [f_expr, /*numerator_degree_expr*/] = numerator_info;
     const denominator_info = this
           .analyze_derivative_denominator(expr.operand_exprs[1]);
+    if(!denominator_info)
+      return null;
     if(typeof denominator_info === 'string')  // error message
       return [denominator_info, f_expr, null];
     else

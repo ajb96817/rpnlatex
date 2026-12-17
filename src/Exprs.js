@@ -1774,8 +1774,8 @@ class SequenceExpr extends Expr {
     let degree_expr = null;
     if(d_expr.is_subscriptsuperscript_expr() &&
        d_expr.superscript_expr && !d_expr.subscript_expr) {
-      d_expr = d_expr.base_expr;
       degree_expr = d_expr.superscript_expr;
+      d_expr = d_expr.base_expr;
     }
     if(d_expr.is_text_expr_with('d') ||
        (d_expr.is_font_expr() && d_expr.typeface === 'roman' &&
