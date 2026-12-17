@@ -22,7 +22,7 @@ class Expr {
     // concat(-x, y) => -{xy}
     if(left_expr.is_unary_minus_expr())
       return PrefixExpr.unary_minus(
-        this.concatenate(left_expr.base_expr, right_expr));
+        this.concatenate(left_expr.base_expr, right_expr, no_parenthesize));
     // Special case: '123 .' => '123.' (for building decimals digit-by-digit).
     // Otherwise we get a SequenceExpr['123', '.'].  This also applies to the
     // [.][>] command: ('3' => '3.').
@@ -499,23 +499,39 @@ class CommandExpr extends Expr {
       ].includes(this.command_name);
   }
   
-  // Something like \sin{x} that represents a named function/operator, as opposed
-  // to a "decoration" like \hat{x}.  This affects autoparenthesization.
-  // Commands like \operatorname{myfunc} (as created with [Tab] in algebraic entry mode)
-  // are also considered named operators.
-  is_named_operator() {
-    if(this.operand_count() === 0)
-      return false;  // don't count e.g. "raw" \sin from LaTeX entry mode
+  // \sin{x}, \operatorname{csch}{x}, etc., but not \sin{(x)}.
+  // This affects autoparenthesization: squaring \sin{x} should
+  // give (\sin{x})^2, but we want \sin{(x)} => \sin{(x)}^2.
+  // And things like \hat{x} should not be autoparenthesized.
+  is_named_operator_with_unparenthesized_argument() {
+    let command_name = null, argument_expr = null;
     // \operatorname can come in one- or two-argument forms:
-    // \operatorname{myfunc}{x} vs \operatorname{myfunc}.
-    if(this.command_name === 'operatorname')
-      return true;
+    // \operatorname{myfunc} vs \operatorname{myfunc}{x}.
+    // For the latter case, look at whether the 'x' is unparenthesized.
+    // For the former, we don't really know, because the argument may or
+    // may not be concatenated to this expression later in a containing
+    // SequenceExpr.  We choose to automatically parenthesize in that case
+    // so long as the operator name is a known unary operator like \sin.
+    if(this.command_name === 'operatorname') {
+      if(this.operand_count() >= 1 && this.operand_exprs[0].is_text_expr())
+        command_name = this.operand_exprs[0].text;
+      if(this.operand_count() >= 2)
+        argument_expr = this.operand_exprs.at(-1);
+    }
+    else if(this.operand_count() === 1) {
+      command_name = this.command_name;
+      argument_expr = this.operand_exprs[0];
+    }
+    if(!(command_name && argument_expr))
+      return false;  // this case includes 'raw' standalone \sin, etc. from LaTeX entry mode
     // Trigonometric functions (only) may have a superscript attached directly
     // to the command_name, as in \sin^{-1} (see do_named_function()).
-    if(this.command_name.indexOf('^') >= 0 ||
-       this.command_name.indexOf('_') >= 0)
-      return true;
-    return latex_unary_named_operators.has(this.command_name);
+    // Automatically count these as "named operators".
+    const is_named_operator =
+          this.command_name === 'operatorname' || /* always count \operatorname{...} as a named operator */
+          command_name.indexOf('^') >= 0 || command_name.indexOf('_') >= 0 || /* \sin^{-1} */
+          latex_unary_named_operators.has(command_name) /* exclude \hat{x} etc. */;
+    return is_named_operator && !argument_expr.is_delimiter_expr();
   }
 
   emit_latex(emitter) {
@@ -820,7 +836,7 @@ class FontExpr extends Expr {
     if(!use_pmb && !typeface_command)
       emitter.expr(this.expr, 0);  // no-op (i.e., normal math text)
     else if(use_pmb && typeface_command) {
-      // Nested \pmb{\typeface_cmd{...}}.
+      // Nested \pmb{\typefacecmd{...}}.
       emitter.command('pmb');
       emitter.grouped(() => {
         emitter.command(typeface_command);
@@ -828,7 +844,7 @@ class FontExpr extends Expr {
       }, 'force');
     }
     else {
-      // Either \pmb{...} or \typeface_cmd{...} (not both).
+      // Either \pmb{...} or \typefacecmd{...} (not both).
       emitter.command(use_pmb ? 'pmb' : typeface_command);
       emitter.grouped_expr(this.expr, 'force', 0);
     }
@@ -1863,8 +1879,7 @@ class DelimiterExpr extends Expr {
       expr.is_command_expr_with(2, 'frac') ||
       // \sin{x}, \ln{x}, etc., but not \sin({x}),
       // and also not things like \hat{x}
-      (expr.is_command_expr() && expr.is_named_operator() &&
-       !expr.operand_exprs[0].is_delimiter_expr()) ||
+      (expr.is_command_expr() && expr.is_named_operator_with_unparenthesized_argument()) ||
       // "Long variable names" (normally these are concatenated sequences
       // like xyz => SequenceExpr['x', 'y', 'z']).
       (expr.is_text_expr() && expr.text.length > 1) ||
@@ -1904,8 +1919,7 @@ class DelimiterExpr extends Expr {
       // \frac{x}{y}
       expr.is_command_expr_with(2, 'frac') ||
       // \sin{x}, etc.
-        (expr.is_command_expr() && expr.is_named_operator() &&
-         !expr.operand_exprs[0].is_delimiter_expr()) ||
+      (expr.is_command_expr() && expr.is_named_operator_with_unparenthesized_argument()) ||
       // FontExpr(x) where x itself should be parenthesized.
       (expr.is_font_expr() && expr.typeface !== 'normal' &&
        this.should_parenthesize_for_argument(expr.expr))

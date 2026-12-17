@@ -1008,7 +1008,7 @@ const keybinding_table = {
     '[digit]': "push_last_keypress;negate;swap;concat",
     'i': "push i;negate;swap;concat",
     'p': "push \\pi;negate;swap;concat",
-    'P': "integer -2;push \\pi;concat;swap;concat",
+    't': "integer -2;push \\pi;concat;swap;concat",
   },
   // [*][/] prefix (x => x/5, etc.)
   fraction_coefficient: {
@@ -1019,7 +1019,7 @@ const keybinding_table = {
     '[digit]': "push_last_keypress;fraction",
     'i': "push i;fraction",
     'p': "push \\pi;fraction",
-    'P': "integer 2;push \\pi;concat;fraction",
+    't': "integer 2;push \\pi;concat;fraction",
   },
   // [*][-][/] or [*][/][-] prefix (x => -x/5, etc.)
   negative_fraction_coefficient: {
@@ -1030,7 +1030,7 @@ const keybinding_table = {
     '[digit]': "push_last_keypress;fraction;negate",
     'i': "push i;fraction;negate",
     'p': "push \\pi;fraction;negate",
-    'P': "integer 2;push \\pi;concat;fraction;negate",
+    't': "integer 2;push \\pi;concat;fraction;negate",
   },
   // [*][\] prefix: (x => x/5, inline (infix) fraction)
   infix_fraction_coefficient: {
@@ -1041,7 +1041,7 @@ const keybinding_table = {
     '[digit]': "autoparenthesize;push_last_keypress;infix /",
     'i': "autoparenthesize;push i;infix /",
     'p': "autoparenthesize;push \\pi;infix /",
-    'P': "autoparenthesize;integer 2;push \\pi;concat;infix /",
+    't': "autoparenthesize;integer 2;push \\pi;concat;infix /",
   },
   // [*][-][\] or [*][\][-] prefix: (x => -x/5, inline)
   negative_infix_fraction_coefficient: {
@@ -1052,7 +1052,7 @@ const keybinding_table = {
     '[digit]': "autoparenthesize;push_last_keypress;infix /;negate",
     'i': "autoparenthesize;push i;infix /;negate",
     'p': "autoparenthesize;push \\pi;infix /;negate",
-    'P': "autoparenthesize;integer 2;push \\pi;concat;infix /;negate",
+    't': "autoparenthesize;integer 2;push \\pi;concat;infix /;negate",
   },
 
   // [,] prefix: combine two objects with an infix operation
