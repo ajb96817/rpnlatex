@@ -757,9 +757,9 @@ class InputContext {
       this.settings.last_opened_filename = filename;
       file_manager.save_settings(this.settings);
       this.notify('Loaded: ' + filename);
-      this.perform_undo_or_redo = 'clear';
       this.file_saved_or_loaded = true;
       this.do_toggle_popup(new_app_state.stack, 'files');  // close file manager
+      this.perform_undo_or_redo = 'clear';
       this.update_document(new_app_state.document);
       return new_app_state.stack;
     }
@@ -822,9 +822,9 @@ class InputContext {
     file_manager.save_settings(settings);
     this.change_selected_filename(new_filename);
     this.notify('Started new file: ' + new_filename);
-    this.perform_undo_or_redo = 'clear';
     this.file_saved_or_loaded = true;
     this.do_toggle_popup(new_state.stack, 'files');  // close file manager
+    this.perform_undo_or_redo = 'clear';
     this.update_document(new_state.document);
     return new_state.stack;
   }
