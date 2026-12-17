@@ -1516,9 +1516,15 @@ class InputContext {
     // TODO: maybe allow joining text items with conjunction text this way
     if(text_entry_mode === 'conjunction_entry' && !stack.check_exprs(2))
       return this.error_flash_stack();
-    // tag_entry and label_entry modes need an expression or text item
-    // to which will be attached the tag or label.
-    if(['tag_entry', 'label_entry'].includes(text_entry_mode) &&
+    // tag_entry and label_entry modes need an item to the tag or label to.
+    // label_entry only works on ExprItems while tag_entry can work on
+    // expr or text items.
+    // TODO: allow labels on TextItems too, there's no real reason not to.
+    if(text_entry_mode === 'label_entry' && !stack.check_exprs(1)) {
+      this.report_error('Expression required');
+      return this.error_flash_stack();
+    }
+    if(text_entry_mode === 'tag_entry' &&
        !(stack.check(1) &&
          ['expr', 'text'].includes(stack.peek(1).item_type())))
       return this.error_flash_stack();
