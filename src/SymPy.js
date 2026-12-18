@@ -2476,6 +2476,30 @@ class FunctionCallAnalyzer extends Analyzer {
       return this.emitter.fncall('Heaviside', arg_nodes);
     if(fn_expr.is_command_expr_with(0, 'Gamma') && nargs === 1)
       return this.emitter.fncall('gamma', arg_nodes);
+    if(fn_expr.is_command_expr_with(0, 'zeta') && nargs === 1)
+      return this.emitter.fncall('zeta', arg_nodes);
+    if(fn_expr.is_text_expr_with('B') && nargs === 2)
+      return this.emitter.fncall('beta', arg_nodes);
+    // Check Bessel functions J_n, Y_n; j_n, y_n (spherical).
+    if(nargs === 1 &&
+       fn_expr.is_subscriptsuperscript_expr() &&
+       fn_expr.subscript_expr && !fn_expr.superscript_expr &&
+       fn_expr.base_expr.is_text_expr()) {
+      const bessel_map = {
+        'J': 'besselj', 'Y': 'bessely',
+        'j': 'jn'
+        //, 'y': 'yn'  // TODO: conflicts with y(x); find an alternate notation
+      };
+      if(fn_expr.base_expr.text in bessel_map)
+        return this.emitter.fncall(
+          bessel_map[fn_expr.base_expr.text],      [
+            this.emitter.emit_expr(fn_expr.subscript_expr),  // order
+            arg_nodes[0]]);
+    }
+    // TODO: ln{\Gamma(...)} => loggamma;
+    //       also ln(\Gamma(...)) (generalize this)
+    // TODO: Y_mn spherical harmonics (reuse logic from Levi-Civita symbol)
+    
     // Check things like \mathrm{erf}(x) that may have been entered via [\]erf[Enter].
     // Also check for \operatorname{erf}(x), created via [\]erf[Tab].
     // This is similar logic to that used by CommandAnalyzer for calls that

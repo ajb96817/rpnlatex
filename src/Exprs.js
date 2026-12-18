@@ -1144,22 +1144,36 @@ class InfixExpr extends Expr {
   // NOTE: Normally, .flatten() will be called after this .substitute(),
   // so cases like (x+y).substitute(y, z+w) will result in a flattened
   // x+z+w instead of a nested InfixExpr.
+  // TODO: Multiple partial matches are not currently handled:
+  // (a+b+a+b).substitute(a+b, z) => z+a+b
   substitute(search_expr, substitution_expr) {
+    // TODO: revisit partial matches; too much can go wrong currently
+    if(true)
+      return super.substitute(search_expr, substitution_expr);
+    
     if(!search_expr.is_infix_expr())
       return super.substitute(search_expr, substitution_expr);
     for(let i = 0; i <= this.operand_count() - search_expr.operand_count(); i++) {
       if(this._check_partial_match(search_expr, i)) {
-        // Splice substitution_expr into this InfixExpr;
-        // split_at_index/linebreaks_at are discarded.
-        // TODO: use toSpliced()
-        return new InfixExpr(
-          // operands
-          [...this.operand_exprs.slice(0, i),
-           substitution_expr,
-           ...this.operand_exprs.slice(i+search_expr.operand_count())],
-          // operators
-          [...this.operator_exprs.slice(0, i),
-           ...this.operator_exprs.slice(i+search_expr.operator_count())]);
+        if(search_expr.operand_count() === this.operand_count()) {
+          // e.g. (x+y).substitute(x+y, z); decay into 'z' and not a 1-operand InfixExpr.
+          return substitution_expr;
+        }
+        else {
+          // Splice substitution_expr into this InfixExpr;
+          // split_at_index/linebreaks_at are discarded.
+          // TODO: use toSpliced()
+          const substitute_all = (exprs) => exprs.map(
+            expr => expr.substitute(search_expr, substitution_expr));
+          const new_expr = new InfixExpr(
+            // operands
+            [...substitute_all(this.operand_exprs.slice(0, i)),
+             substitution_expr,
+             ...substitute_all(this.operand_exprs.slice(i+search_expr.operand_count()))],
+            // operators
+            [...substitute_all(this.operator_exprs.slice(0, i)),
+             ...substitute_all(this.operator_exprs.slice(i+search_expr.operator_count()))]);
+        }
       }
     }
     return this;
