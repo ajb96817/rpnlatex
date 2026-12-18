@@ -1494,6 +1494,7 @@ const keybinding_table = {
     'I': "sympy integrate 2",
     'l': "mode linear_algebra",
     'm': "mode manipulate",
+    'p': "mode special_polynomial",
     'q': "mode diffeq",
     's': "sympy simplify 1",
     't': "mode integral_transform",
@@ -1519,6 +1520,21 @@ const keybinding_table = {
     'x': "alias symbolic f",
     '=': "alias symbolic /",  // N <-> nsimplify
     '/': "alias symbolic =",
+  },
+
+  // [#][p] prefix: generate special polynomial (Legendre, etc)
+  special_polynomial: {
+    'p': "sympy legendre 2",
+    'P': "sympy assoc_legendre 3",
+    'j': "sympy jacobi 4",
+    'l': "sympy laguerre 2",
+    'L': "sympy assoc_laguerre 3",
+    'h': "sympy hermite 2",
+    'H': "sympy hermite_prob 2",
+    't': "sympy chebyshevt 2",
+    'u': "sympy chebyshevu 2",
+    'c': "sympy gegenbauer 3",
+    'y': "sympy Ynm 4",
   },
 
   // [#][?] prefix: SymPy commands for querying properties of an expression

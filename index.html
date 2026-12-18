@@ -3254,6 +3254,66 @@
         </li>
       </ul>
 
+      <p><strong>Special Polynomials:</strong></p>
+      <p>
+        The <span class="k">#</span><span class="k">p</span> subprefix
+        creates common &quot;special&quot; <strong>p</strong>olynomials (or polynomial-like functions)
+        such as Legendre polynomials.  Numeric values for the polynomial order
+        yield explicit expressions when possible, otherwise the result is left
+        in symbolic form (like <code>P_\ell^m(x)</code>).
+        The polynomial's variable must always be given explicitly with these commands.
+      </p>
+      <ul>
+        <li>
+          <span class="k">p</span>
+          <code>n\enspace x \Rightarrow P_n{(x)}</code> Legendre polynomial.
+        </li>
+        <li>
+          <span class="k">P</span>
+          <code>n\enspace m\enspace x \Rightarrow P_n^m{(x)}</code> Associated Legendre function.
+        </li>
+        <li>
+          <span class="k">j</span>
+          <code>n\enspace \alpha\enspace \beta\enspace x \Rightarrow P_n^{(\alpha,\beta)}{(x)}</code>
+          Jacobi polynomial.
+        </li>
+        <li>
+          <span class="k">l</span>
+          <code>n\enspace x \Rightarrow L_n{(x)}</code> Laguerre polynomial.
+        </li>
+        <li>
+          <span class="k">L</span>
+          <code>n\enspace \alpha\enspace x \Rightarrow L_n^{(\alpha)}{(x)}</code> Associated Laguerre polynomial.
+        </li>
+        <li>
+          <span class="k">h</span>
+          <code>n\enspace x \Rightarrow H_n{(x)}</code> Hermite polynomial with &quot;physicist's&quot; scaling.
+        </li>
+        <li>
+          <span class="k">H</span>
+          <code>n\enspace x \Rightarrow \mathrm{He}_n{(x)}</code> Hermite polynomial with &quot;probabilist's&quot; scaling.
+        </li>
+        <li>
+          <span class="k">t</span>
+          <code>n\enspace x \Rightarrow T_n{(x)}</code> Chebyshev polynomial.
+        </li>
+        <li>
+          <span class="k">u</span>
+          <code>n\enspace x \Rightarrow U_n{(x)}</code> Chebyshev polynomial of the second kind.
+        </li>
+        <li>
+          <span class="k">c</span>
+          <code>n\enspace \alpha\enspace x \Rightarrow C_n^{(\alpha)}{(x)}</code>
+          Gegenbauer polynomial.
+        </li>
+        <li>
+          <span class="k">y</span>
+          <code>n\enspace m\enspace \theta\enspace \varphi
+            \Rightarrow Y_n^m{(\theta,\varphi)}</code>
+          Spherical harmonics (not polynomials).
+        </li>
+      </ul>
+
       <p><strong>SymPy Utilities:</strong></p>
       <ul class="keybindings">
         <li>
