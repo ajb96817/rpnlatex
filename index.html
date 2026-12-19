@@ -1462,9 +1462,10 @@
           <code>1.23\cdot{10}^{-4}</code>
         </li>
         <li>
-          <span class="k">|</span> <code>x\enspace y \Rightarrow \left.x\right\vert_{y}</code>
-          &nbsp;&nbsp;&quot;Where&quot; notation, for example:
-          <code>\left.\frac{1}{\sqrt{1-x^2}}\right\vert_{x=1/2}</code>
+          <span class="k">|</span>
+          <code>f{(x)}\enspace x\enspace a \Rightarrow \left.f{(x)}\right\vert_{x=a}</code>
+          &nbsp;&nbsp;&quot;Where&quot; notation, indicating that the expression is
+          to be evaluated at <code>x=a</code>.
         </li>
         <li>
           <span class="k">!</span>
@@ -1987,7 +1988,7 @@
       </p>
       <p>
         This can be used to create traditional &quot;evaluate at limits&quot;
-        notation, using <span class="k">)</span><span class="k">w</span> first to
+        notation, using <span class="k">|</span><span class="k">|</span> first to
         create a vertical bar on the right.
       </p>
       <p>
@@ -2343,8 +2344,9 @@
           command first.
         </li>
         <li>
-          <span class="k">|</span> or <span class="k">Enter</span>
-          Stack N matrices (or other aligned structures) on top of each other (default 2).
+          <span class="k">Enter</span> or <span class="k">v</span>
+          Stack N matrices (or other aligned structures)
+          <strong>v</strong>ertically (default 2).
           All must have the same number of columns.
           This is the main way to build matrices from individual rows.
         </li>
@@ -2462,9 +2464,19 @@
       <ul class="keybindings">
         <li>
           <span class="k">k</span>
-          Build a <em>substac<strong>k</strong></em> object used for adding multiple subscripts or superscripts to a large
-          operator such as <code>\sum</code>.  Place the resulting object as the subscript or superscript of
-          the operator and they will be lined up in a stack underneath or above.
+          Build a <em>substac<strong>k</strong></em> object used for adding
+          multiple subscripts or superscripts to a large operator such as
+          <code>\sum</code>.  Place the resulting object as the subscript or
+          superscript of the operator and they will be lined up in a stack
+          underneath or above.
+        </li>
+        <li>
+          <span class="k">|</span>
+          <code>x \Rightarrow \left. x \right\vert</code>
+          Add a vertical &quot;where notation&quot; bar to the right of an expression.
+          Evaluation points can be added as subscripts or superscripts.
+          This is an alias for
+          <span class="k">)</span><span class="k">w</span>.
         </li>
       </ul>
 
@@ -3717,6 +3729,10 @@
           <span class="k">Ctrl&nbsp;\</span>
           <code>x \Rightarrow \displaystyle{\frac{1}{x}}</code>
           &ndash; same as <span class="k">/</span><span class="k">1</span>
+        </li>
+        <li><span class="k">Ctrl&nbsp;[</span>
+          <code>f\enspace x \Rightarrow f[x]</code>
+          &ndash; same as <span class="k">/</span><span class="k">[</span>
         </li>
         <li>
           <span class="k">Ctrl&nbsp;]</span>

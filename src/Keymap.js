@@ -221,6 +221,7 @@ const keybinding_table = {
     'Ctrl+,': "alias infix ,",
     'Ctrl+/': "alias operator a",
     "Ctrl+\\": "alias operator 1",
+    'Ctrl+[': "alias operator [",
     'Ctrl+]': "alias decoration b",
     'Ctrl++': "increment 1",  // NOTE: Ctrl++ not currently inputtable, but Ctrl+= works
     'Ctrl+=': "increment 1",
@@ -550,7 +551,7 @@ const keybinding_table = {
     'O': "delimiters [ )",
     'r': "mode modify_right",
     'R': "alias r",
-    'w': "delimiters . \\vert",  // [w]here
+    'w': "delimiters . \\vert",  // [w]here - [|][|] does the same thing
     'W': "alias w",
     'x': "remove_delimiters",
     'X': "alias x",
@@ -622,7 +623,7 @@ const keybinding_table = {
   operator: {
     '0': "autoparenthesize;integer 0;parenthesize;function_call",  // f -> f(0)
     '1': "integer 1;swap;fraction",
-    "\\": "integer 1;swap;fraction",
+    "\\": "alias 1",
     '2': "mode squared",
     'a': "fraction",
     'b': "operator binom 2",
@@ -684,7 +685,7 @@ const keybinding_table = {
     '-': "mode inverse",
     '=': "unrot;infix =;push \\sum;swap;subscript;swap;superscript",
     '+': "infix \\ge;push \\sum;swap;subscript",
-    '|': "swap;delimiters . \\vert;swap;subscript",  // y|_{x} ('where')
+    '|': "infix =;swap;delimiters . \\vert;swap;subscript",  // x|_{y=z} ('where')
     '^': "integer 10;swap;superscript;infix \\cdot",  // scientific notation: 1.23 \cdot 10^-19
     "'": "substitute_placeholder",
     "\"": "toggle_is_heading",
@@ -1333,12 +1334,13 @@ const keybinding_table = {
     '*': "prefix_argument",
 
     'k': "substack",  // TODO: remove, not very useful
+    '|': "delimiters . \\vert",  // alias for [)][w]
 
     // Matrix manipulation:
     'E': "insert_matrix_ellipses",
     'h': "stack_arrays horizontal",
-    '|': "stack_arrays vertical",
-    'Enter': "alias |",
+    'v': "stack_arrays vertical",
+    'Enter': "alias v",
     's': "split_array",
     't': "mode change_matrix_type",
     'T': "transpose_matrix",

@@ -2499,6 +2499,7 @@ class FunctionCallAnalyzer extends Analyzer {
     // TODO: ln{\Gamma(...)} => loggamma;
     //       also ln(\Gamma(...)) (generalize this)
     // TODO: Y_mn spherical harmonics (reuse logic from Levi-Civita symbol)
+    //       (this can be done explicitly with [#][p][y] though)
     
     // Check things like \mathrm{erf}(x) that may have been entered via [\]erf[Enter].
     // Also check for \operatorname{erf}(x), created via [\]erf[Tab].
