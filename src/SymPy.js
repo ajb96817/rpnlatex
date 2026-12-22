@@ -1462,6 +1462,8 @@ class SubscriptSuperscriptAnalyzer extends Analyzer {
       return null;
     const subscript_exprs = subscript_expr.is_sequence_expr() ?
           subscript_expr.exprs : [subscript_expr];
+    if(subscript_exprs.length < 2)
+      return null;  // require at least two indices
     const argument_nodes = subscript_exprs.map(expr => {
       if(expr.is_text_expr() && expr.looks_like_integer())
         return this.emitter.number(expr.text);

@@ -710,6 +710,8 @@ const keybinding_table = {
     'G': "named_function deg",
     'h': "named_function hom",
     'i': "parenthesize_argument;push Im;swap;operator operatorname 2",  // Im(x)
+    'j': "push i;swap;concat;parenthesize [ ];named_function exp",
+    'J': "push i;negate;swap;concat;parenthesize [ ];named_function exp",
     'k': "named_function ker",
     'l': "operator lim",
     'm': "named_function min",
