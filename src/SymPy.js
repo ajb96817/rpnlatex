@@ -1362,7 +1362,7 @@ class SubscriptSuperscriptAnalyzer extends Analyzer {
     let node =
         this.analyze_where(base_expr, subscript_expr, superscript_expr) ||
         this.analyze_exp(base_expr, subscript_expr, superscript_expr) ||
-        this.analyze_levi_civita(base_expr, subscript_expr, superscript_expr);
+        this.analyze_levi_civita_or_kronecker(base_expr, subscript_expr, superscript_expr);
     if(node)
       return this.success(node, index);
     // At this point, any subscript must be something like 'f_a': a simple
@@ -1450,20 +1450,26 @@ class SubscriptSuperscriptAnalyzer extends Analyzer {
   }
 
   // \epsilon_{xyz} (or \varepsilon) - Levi-Civita symbol
+  // \delta_{xy} - Kronecker delta (1 if x=y else 0)
   // This notation is special in that the subscript should be a sequence
   // of either one-letter variable names or integer constants.
-  // TODO: break multi-digit integer constants into single digits: 123 => 1 2 3
-  // TODO: handle comma-separated infix lists: \epsilon_{a,b,c}
-  analyze_levi_civita(base_expr, subscript_expr, superscript_expr) {
+  analyze_levi_civita_or_kronecker(base_expr, subscript_expr, superscript_expr) {
     if(superscript_expr)
       return null;
-    if(!(base_expr.is_command_expr_with(0, 'epsilon') ||
-         base_expr.is_command_expr_with(0, 'varepsilon')))
+    if(!base_expr.is_command_expr_with(0))
       return null;
-    const subscript_exprs = subscript_expr.is_sequence_expr() ?
-          subscript_expr.exprs : [subscript_expr];
-    if(subscript_exprs.length < 2)
-      return null;  // require at least two indices
+    const fn = {
+      'epsilon': 'LeviCevita',
+      'varepsilon': 'LeviCivita',
+      'delta': 'KroneckerDelta'
+    }[base_expr.command_name];
+    if(!fn)
+      return null;
+    const subscript_exprs = this.analyze_subscript_list(subscript_expr);
+    if(!subscript_exprs)
+      return null;
+    if(fn === 'KroneckerDelta' && subscript_exprs.length != 2)
+      return null;  // \delta_{a,b,c} not allowed
     const argument_nodes = subscript_exprs.map(expr => {
       if(expr.is_text_expr() && expr.looks_like_integer())
         return this.emitter.number(expr.text);
@@ -1471,9 +1477,45 @@ class SubscriptSuperscriptAnalyzer extends Analyzer {
       return v ? this.emitter.variable(v) : null;
     });
     if(argument_nodes.every(node => node))
-      return this.emitter.fncall('LeviCivita', argument_nodes);
+      return this.emitter.fncall(fn, argument_nodes);
     else
       return null;  // something wasn't an integer or variable name
+  }
+
+  // Look for something that works as the subscript of a Kronecker delta
+  // or Levi-Civita symbol (\epsilon_{abc}).
+  // It can be: abc (SequenceExpr[a,b,c]) or a,b,c (InfixExpr[a, ',', b, ',', c])
+  // and must be at least 2 items long.
+  // Integers are split up into individual digits: 123 => [1, 2, 3].
+  analyze_subscript_list(expr) {
+    let term_exprs;
+    if(expr.is_sequence_expr())
+      term_exprs = expr.exprs;
+    else if(expr.is_infix_expr() &&
+            expr.operator_exprs.every(
+              operator_expr => operator_expr.is_text_expr_with(',')))
+      term_exprs = expr.operand_exprs;
+    else if(expr.is_text_expr() && expr.looks_like_integer())
+      term_exprs = [expr];  // '123' etc., to be split into digits
+    else return null;
+    const item_exprs = [];
+    for(const term_expr of term_exprs) {
+      if(term_expr.is_text_expr() && term_expr.looks_like_integer()) {
+        // Split into digits 1 <= n <= 9.
+        for(const digit of term_expr.text.split('')) {
+          if(/^[1-9]$/.test(digit))
+            item_exprs.push(new TextExpr(digit))
+          else return null;
+        }
+      }
+      else if(expr_to_variable_name(term_expr)) {
+        // 'a', '\alpha', etc.
+        item_exprs.push(term_expr);
+      }
+      else return null;
+    }
+    if(item_exprs.length < 2) return null;
+    return item_exprs;
   }
 
   // x^T: transpose

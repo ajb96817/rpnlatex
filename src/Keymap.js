@@ -1280,10 +1280,10 @@ const keybinding_table = {
     'G': "hat grave",
     'h': "hat hat",
     'H': "operator widehat",
-    'i': "push -;subscript",
-    'I': "push +;subscript",
-    'j': "push -;superscript",
-    'J': "push +;superscript",
+    'i': "push +;subscript",
+    'I': "push +;superscript",
+    'j': "push -;subscript",
+    'J': "push -;superscript",
     // 'k' available
     'l': "push \\parallel;subscript",
     'm': "typeface typewriter",  // [m]onospace
