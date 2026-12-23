@@ -1510,6 +1510,8 @@ class SubscriptSuperscriptAnalyzer extends Analyzer {
       }
       else if(expr_to_variable_name(term_expr)) {
         // 'a', '\alpha', etc.
+        // Only allow "simple" expressions like this, otherwise there
+        // are ambiguities like a,b+c,d which is a 4-item InfixExpr.
         item_exprs.push(term_expr);
       }
       else return null;

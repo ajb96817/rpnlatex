@@ -193,7 +193,7 @@ const keybinding_table = {
     'Ctrl+e': "alias operator e",  // exp(x): same as [/][e]
     'Ctrl+f': "parenthesize;push f;swap;function_call",
     'Ctrl+g': "parenthesize;push g;swap;function_call",
-    'Ctrl+h': "push \\hslash",  // ??
+    'Ctrl+h': "hat hat",
     'Ctrl+i': "mode integral",
     'Ctrl+j': "alias stack j",
     'Ctrl+J': "alias stack J",  // undocumented
@@ -204,7 +204,7 @@ const keybinding_table = {
     'Ctrl+n': "alias decoration r",
     'Ctrl+o': "alias operator o",
     'Ctrl+p': "alias base (",
-    //'Ctrl+q': "unrot",
+    'Ctrl+q': "push \\hslash",  // [q]uantum Planck constant
     'Ctrl+r': "alias operator r",
     'Ctrl+R': "alias operator R",
     'Ctrl+s': "alias files s",
@@ -1284,7 +1284,8 @@ const keybinding_table = {
     'I': "push +;superscript",
     'j': "push -;subscript",
     'J': "push -;superscript",
-    // 'k' available
+    'k': "hat check",
+    'K': "operator widecheck",
     'l': "push \\parallel;subscript",
     'm': "typeface typewriter",  // [m]onospace
     'M': "prefix \\mp",
@@ -1302,8 +1303,7 @@ const keybinding_table = {
     'U': "operator utilde",
     'v': "hat vec",
     'V': "operator overrightharpoon",
-    'w': "hat check",
-    'W': "operator widecheck",
+    // w available (widehat?)
     'x': "operator boxed",
     'X': "operator sout",  // strikeout
     'Y': "operator widetilde",
