@@ -874,7 +874,7 @@ class FileManagerPanelComponent extends React.Component {
       let error_message = null;
       const file = file_list[i];
       const filename = file_manager.sanitize_filename(
-        file.name.slice(0, file.name.length-4));
+        this._strip_filename_extension(file.name));
       if(!filename)
         error_message = 'invalid filename';
       else if(file.size > 5000000)
@@ -895,6 +895,11 @@ class FileManagerPanelComponent extends React.Component {
     }
     file_manager.refresh_available_files();
     this.setState({});
+  }
+
+  _strip_filename_extension(filename) {
+    const index = file.name.lastIndexOf('.');
+    return index < 0 ? filename : filename.substring(0, index);
   }
 }
 

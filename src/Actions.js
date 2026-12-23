@@ -1477,7 +1477,7 @@ class InputContext {
     let relational_op_expr = null;
     let more_than_one_relational_op = false;
     for(const [i, operator_expr] of expr.operator_exprs.entries()) {
-      if(['=', '<', '>', 'ne', 'le', 'ge'
+      if(['=', '<', '>', 'ne', 'le', 'ge', 'neq', 'leq', 'geq'
          ].includes(expr.operator_text_at(i))) {
         if(relation_index === null) {
           relation_index = i;

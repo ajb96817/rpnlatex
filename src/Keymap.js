@@ -536,6 +536,8 @@ const keybinding_table = {
 
   // [)] prefix: special delimiters
   delimiters: {
+    'a': "alias <",  // [a]ngle
+    'A': "alias <",  // (undocumented)
     'b': "delimiters \\langle \\vert",  // <x| Dirac bra
     'c': "delimiters \\lceil \\rceil",
     'd': "push \\llbracket;swap;concat false;push \\rrbracket;concat false",  // NOTE: non flex size due to KaTeX limitation
@@ -1620,8 +1622,8 @@ const keybinding_table = {
     'c': "push x;push k;sympy cosine_transform 3",
     'S': "sympy sine_transform 3",
     's': "push x;push k;sympy sine_transform 3",
-    'M': "sympy mellin_transform 4",
-    'm': "push x;push s;sympy mellin_transform 4",
+    'M': "sympy mellin_transform 3",
+    'm': "push x;push s;sympy mellin_transform 3",
     'L': "sympy laplace_transform 3",
     'l': "push t;push s;sympy laplace_transform 3",
     'H': "sympy hankel_transform 4",
